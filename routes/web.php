@@ -33,7 +33,7 @@ Route::get('/dashboard', function () {
 
 Route::get('/patient/logout', [PatientController::class, 'PatientLogout'])->name('patient.logout');
 
-
+Route::get('/doctor/dashboard', [DoctorController::class, 'DoctorDashboard'])->name('doctor.dashboard');
 
 
 
