@@ -2,10 +2,14 @@
 
 namespace App\Models;
 
+use App\Enums\UserRole;
 use Database\Factories\UserFactory;
+use Illuminate\Database\Eloquent\Attributes\Appends;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Attributes\Hidden;
+use Illuminate\Database\Eloquent\Casts\Attribute;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
+use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Foundation\Auth\User as Authenticatable;
 use Illuminate\Notifications\Notifiable;
 use Illuminate\Support\Carbon;
@@ -13,10 +17,26 @@ use Laravel\Fortify\TwoFactorAuthenticatable;
 
 /**
  * @property int $id
- * @property string $name
+ * @property UserRole $role
+ * @property string $first_name
+ * @property string|null $last_name
+ * @property-read string $name
  * @property string $email
+ * @property string|null $phone
  * @property Carbon|null $email_verified_at
  * @property string $password
+ * @property string|null $profile_photo
+ * @property Carbon|null $date_of_birth
+ * @property string|null $blood_group
+ * @property string|null $address
+ * @property string|null $city
+ * @property string|null $state
+ * @property string|null $country
+ * @property string|null $pincode
+ * @property string|null $display_name
+ * @property string|null $designation
+ * @property int|null $speciality_id
+ * @property bool $is_available
  * @property string|null $two_factor_secret
  * @property string|null $two_factor_recovery_codes
  * @property Carbon|null $two_factor_confirmed_at
@@ -24,8 +44,13 @@ use Laravel\Fortify\TwoFactorAuthenticatable;
  * @property Carbon|null $created_at
  * @property Carbon|null $updated_at
  */
-#[Fillable(['name', 'email', 'password'])]
+#[Fillable([
+    'role', 'first_name', 'last_name', 'email', 'phone', 'password', 'profile_photo',
+    'date_of_birth', 'blood_group', 'address', 'city', 'state', 'country', 'pincode',
+    'display_name', 'designation', 'speciality_id', 'is_available',
+])]
 #[Hidden(['password', 'two_factor_secret', 'two_factor_recovery_codes', 'remember_token'])]
+#[Appends(['name'])]
 class User extends Authenticatable
 {
     /** @use HasFactory<UserFactory> */
@@ -39,9 +64,40 @@ class User extends Authenticatable
     protected function casts(): array
     {
         return [
+            'role' => UserRole::class,
             'email_verified_at' => 'datetime',
             'password' => 'hashed',
+            'date_of_birth' => 'date',
+            'is_available' => 'boolean',
             'two_factor_confirmed_at' => 'datetime',
         ];
+    }
+
+    /**
+     * Full name, kept as "name" so existing views and auth code keep working.
+     *
+     * @return Attribute<string, never>
+     */
+    protected function name(): Attribute
+    {
+        return Attribute::get(fn (): string => trim($this->first_name.' '.$this->last_name));
+    }
+
+    /**
+     * @return BelongsTo<Speciality, $this>
+     */
+    public function speciality(): BelongsTo
+    {
+        return $this->belongsTo(Speciality::class);
+    }
+
+    public function isPatient(): bool
+    {
+        return $this->role === UserRole::Patient;
+    }
+
+    public function isDoctor(): bool
+    {
+        return $this->role === UserRole::Doctor;
     }
 }
