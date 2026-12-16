@@ -125,14 +125,25 @@
                         </form>
                     </div>
                 </li>
+                @auth
                 <li>
-                    <a href="login.html" class="btn btn-md btn-primary-gradient d-inline-flex align-items-center rounded-pill"><i class="isax isax-lock-1 me-1"></i>Sign Up</a>
+                    <a href="{{ route(auth()->user()->dashboardRoute()) }}" class="btn btn-md btn-primary-gradient d-inline-flex align-items-center rounded-pill"><i class="isax isax-category me-1"></i>Dashboard</a>
                 </li>
                 <li>
-                    <a href="register.html" class="btn btn-md btn-dark d-inline-flex align-items-center rounded-pill">
+                    <a href="{{ route('patient.logout') }}" class="btn btn-md btn-dark d-inline-flex align-items-center rounded-pill">
+                        <i class="isax isax-logout me-1"></i>Logout
+                    </a>
+                </li>
+                @else
+                <li>
+                    <a href="{{ route('login') }}" class="btn btn-md btn-primary-gradient d-inline-flex align-items-center rounded-pill"><i class="isax isax-lock-1 me-1"></i>Sign In</a>
+                </li>
+                <li>
+                    <a href="{{ route('register') }}" class="btn btn-md btn-dark d-inline-flex align-items-center rounded-pill">
                         <i class="isax isax-user-tick me-1"></i>Register
                     </a>
                 </li>
+                @endauth
             </ul>
         </div>
     </nav>

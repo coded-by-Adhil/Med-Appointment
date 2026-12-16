@@ -28,7 +28,8 @@ class AuthenticatedSessionController extends Controller
 
         $request->session()->regenerate();
 
-        return redirect()->intended(route('dashboard', absolute: false));
+        // Patients land on /dashboard, doctors on /doctor/dashboard.
+        return redirect()->intended(route($request->user()->dashboardRoute(), absolute: false));
     }
 
     /**

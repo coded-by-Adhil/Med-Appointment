@@ -7,7 +7,6 @@
 //     return redirect()->route('login');
 // })->name('home');
 
-
 // Route::inertia('dashboard', 'dashboard')
 //     ->middleware(['auth', 'verified'])
 //     ->name('dashboard');
@@ -19,10 +18,11 @@
 // require __DIR__.'/auth.php';
 // require __DIR__.'/settings.php';
 
+use App\Http\Controllers\Admin\AdminController;
+use App\Http\Controllers\Doctor\DoctorController;
+use App\Http\Controllers\Patient\PatientController;
 use App\Http\Controllers\ProfileController;
 use Illuminate\Support\Facades\Route;
-use App\Http\Controllers\Patient\PatientController;
-use App\Http\Controllers\Admin\AdminController;
 
 // Route::get('/', function () {
 //     return view('welcome');
@@ -32,14 +32,17 @@ Route::get('/', function () {
     return view('frontend.index');
 });
 
+// Patient only (doctors are redirected to /doctor/dashboard)
 Route::get('/dashboard', function () {
     return view('patient.index');
-})->middleware(['auth', 'verified'])->name('dashboard');
+})->middleware(['auth', 'verified', 'role:patient'])->name('dashboard');
 
 Route::get('/patient/logout', [PatientController::class, 'PatientLogout'])->name('patient.logout');
 
-Route::get('/doctor/dashboard', [DoctorController::class, 'DoctorDashboard'])->name('doctor.dashboard');
-
+// Doctor only (patients are redirected to /dashboard)
+Route::middleware(['auth', 'verified', 'role:doctor'])->group(function () {
+    Route::get('/doctor/dashboard', [DoctorController::class, 'DoctorDashboard'])->name('doctor.dashboard');
+});
 
 Route::get('/admin/dashboard', [AdminController::class, 'AdminDashboard'])->name('admin.dashboard');
 

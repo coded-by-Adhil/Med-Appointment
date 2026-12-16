@@ -1,5 +1,9 @@
-@extends('doctor.doctor_master')
+@extends('doctor.body.docotor_master')
 @section('doctor')
+
+@if (session('error'))
+<div class="alert alert-warning">{{ session('error') }}</div>
+@endif
 
 <div class="row">
 <div class="col-xl-4 d-flex">

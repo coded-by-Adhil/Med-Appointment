@@ -100,4 +100,12 @@ class User extends Authenticatable
     {
         return $this->role === UserRole::Doctor;
     }
+
+    /**
+     * Name of the dashboard route this user lands on after login.
+     */
+    public function dashboardRoute(): string
+    {
+        return $this->isDoctor() ? 'doctor.dashboard' : 'dashboard';
+    }
 }

@@ -5,11 +5,15 @@
                     <img src="{{ asset('backend/assets/img/doctors-dashboard/doctor-profile-img.jpg') }}" alt="User Image">
                 </a>
                 <div class="profile-det-info">
-                    <h3><a href="doctor-profile.html">Dr Edalin Hendry</a></h3>
+                    <h3><a href="{{ route('doctor.dashboard') }}">Dr {{ auth()->user()->display_name ?? auth()->user()->name }}</a></h3>
+                    @if (auth()->user()->designation)
                     <div class="patient-details">
-                        <h5 class="mb-0">BDS, MDS - Oral & Maxillofacial Surgery</h5>
+                        <h5 class="mb-0">{{ auth()->user()->designation }}</h5>
                     </div>
-                    <span class="badge doctor-role-badge"><i class="fa-solid fa-circle"></i>Dentist</span>
+                    @endif
+                    @if (auth()->user()->speciality)
+                    <span class="badge doctor-role-badge"><i class="fa-solid fa-circle"></i>{{ auth()->user()->speciality->name }}</span>
+                    @endif
                 </div>
             </div>
         </div>
@@ -112,7 +116,7 @@
                         </a>
                     </li>
                     <li>
-                        <a href="login.html">
+                        <a href="{{ route('patient.logout') }}">
                             <i class="isax isax-logout"></i>
                             <span>Logout</span>
                         </a>

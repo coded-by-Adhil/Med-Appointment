@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers\Auth;
 
+use App\Enums\UserRole;
 use App\Http\Controllers\Controller;
 use App\Models\User;
 use Illuminate\Auth\Events\Registered;
@@ -39,6 +40,7 @@ class RegisteredUserController extends Controller
         [$firstName, $lastName] = array_pad(explode(' ', trim($request->name), 2), 2, null);
 
         $user = User::create([
+            'role' => UserRole::Patient,
             'first_name' => $firstName,
             'last_name' => $lastName,
             'email' => $request->email,
