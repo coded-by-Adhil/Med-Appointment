@@ -72,6 +72,22 @@ test('logged in users opening the login page go to their own dashboard', functio
         ->assertRedirect(route('doctor.dashboard'));
 });
 
+test('doctor dashboard shows a working logout form', function () {
+    $this->actingAs(User::factory()->doctor()->create())
+        ->get('/doctor/dashboard')
+        ->assertOk()
+        ->assertSee('action="'.route('logout').'"', false);
+});
+
+test('doctor can log out and is sent to the login page', function () {
+    $this->actingAs(User::factory()->doctor()->create())
+        ->post('/logout')
+        ->assertRedirect(route('login'));
+
+    $this->assertGuest();
+    $this->get('/doctor/dashboard')->assertRedirect(route('login'));
+});
+
 test('doctor register page renders', function () {
     $this->get('/doctor/register')
         ->assertOk()

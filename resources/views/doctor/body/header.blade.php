@@ -137,13 +137,16 @@
                                 <img src="{{ asset('backend/assets/img/doctors-dashboard/profile-06.jpg') }}" alt="User Image" class="avatar-img rounded-circle">
                             </div>
                             <div class="user-text">
-                                <h6>Hendrita Hayes</h6>
+                                <h6>Dr {{ auth()->user()->display_name ?? auth()->user()->name }}</h6>
                                 <p class="text-muted mb-0">Doctor</p>
                             </div>
                         </div>
-                        <a class="dropdown-item" href="patient-dashboard.html">Dashboard</a>
-                        <a class="dropdown-item" href="profile-settings.html">Profile Settings</a>
-    <a class="dropdown-item" href="{{ route('patient.logout')}}">Logout</a>
+                        <a class="dropdown-item" href="{{ route('doctor.dashboard') }}">Dashboard</a>
+                        <a class="dropdown-item" href="doctor-profile-settings.html">Profile Settings</a>
+                        <form method="POST" action="{{ route('logout') }}">
+                            @csrf
+                            <button type="submit" class="dropdown-item">Logout</button>
+                        </form>
                     </div>
                 </li>
                 <!-- /User Menu -->

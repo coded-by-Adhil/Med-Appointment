@@ -13,7 +13,10 @@
 						@endif
 						<h3 class="mb-2">Welcome, {{ auth()->user()->name }}</h3>
 						<p class="mb-3">You are signed in as a patient ({{ auth()->user()->email }}).</p>
-						<a href="{{ route('patient.logout') }}" class="btn btn-primary-gradient">Logout</a>
+						<form method="POST" action="{{ route('logout') }}">
+							@csrf
+							<button type="submit" class="btn btn-primary-gradient">Logout</button>
+						</form>
 					</div>
 				</div>
 			</div>

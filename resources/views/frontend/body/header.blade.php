@@ -130,9 +130,12 @@
                     <a href="{{ route(auth()->user()->dashboardRoute()) }}" class="btn btn-md btn-primary-gradient d-inline-flex align-items-center rounded-pill"><i class="isax isax-category me-1"></i>Dashboard</a>
                 </li>
                 <li>
-                    <a href="{{ route('patient.logout') }}" class="btn btn-md btn-dark d-inline-flex align-items-center rounded-pill">
-                        <i class="isax isax-logout me-1"></i>Logout
-                    </a>
+                    <form method="POST" action="{{ route('logout') }}">
+                        @csrf
+                        <button type="submit" class="btn btn-md btn-dark d-inline-flex align-items-center rounded-pill">
+                            <i class="isax isax-logout me-1"></i>Logout
+                        </button>
+                    </form>
                 </li>
                 @else
                 <li>

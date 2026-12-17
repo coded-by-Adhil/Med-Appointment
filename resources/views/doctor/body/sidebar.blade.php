@@ -116,10 +116,13 @@
                         </a>
                     </li>
                     <li>
-                        <a href="{{ route('patient.logout') }}">
-                            <i class="isax isax-logout"></i>
-                            <span>Logout</span>
-                        </a>
+                        <form method="POST" action="{{ route('logout') }}">
+                            @csrf
+                            <a href="{{ route('logout') }}" onclick="event.preventDefault(); this.closest('form').submit();">
+                                <i class="isax isax-logout"></i>
+                                <span>Logout</span>
+                            </a>
+                        </form>
                     </li>
                 </ul>
             </nav>

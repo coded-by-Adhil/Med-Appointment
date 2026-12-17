@@ -32,18 +32,23 @@ class RegisteredUserController extends Controller
     public function store(Request $request): RedirectResponse
     {
         $request->validate([
-            'name' => ['required', 'string', 'max:255'],
+            'phone' => ['required', 'string', 'regex:/^\+?[0-9\s\-()]{7,20}$/', 'unique:'.User::class],
+            'first_name' => ['required', 'string', 'max:100'],
+            'last_name' => ['required', 'string', 'max:100'],
             'email' => ['required', 'string', 'lowercase', 'email', 'max:255', 'unique:'.User::class],
             'password' => ['required', 'confirmed', Rules\Password::defaults()],
+            'terms' => ['accepted'],
+        ], [
+            'phone.regex' => 'Please enter a valid phone number.',
+            'terms.accepted' => 'You must agree to the Terms of Service and Privacy Policy.',
         ]);
-
-        [$firstName, $lastName] = array_pad(explode(' ', trim($request->name), 2), 2, null);
 
         $user = User::create([
             'role' => UserRole::Patient,
-            'first_name' => $firstName,
-            'last_name' => $lastName,
+            'first_name' => $request->first_name,
+            'last_name' => $request->last_name,
             'email' => $request->email,
+            'phone' => $request->phone,
             'password' => Hash::make($request->password),
         ]);
 
