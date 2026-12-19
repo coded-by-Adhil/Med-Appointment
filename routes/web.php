@@ -52,16 +52,30 @@ Route::middleware('auth')->group(function () {
 });
 
 
-// Admin dashboard
-Route::get('/admin/dashboard', [AdminController::class, 'AdminDashboard'])
-    ->name('admin.dashboard');
+// ---------------------------------------------------------------------
+// Admin side (admin guard + admins table; patients/doctors can't get in)
+// ---------------------------------------------------------------------
 
-// Agent login
+// Agent (admin) login
 Route::get('/agent/login', [AdminController::class, 'AdminLogin'])
     ->name('agent.login');
 
-// Agent dashboard
-Route::get('/agent/dashboard', [AdminController::class, 'AdminDashboard'])
-    ->name('agent.dashboard');
+Route::post('/agent/login', [AdminController::class, 'AdminLoginSubmit'])
+    ->middleware('throttle:10,1')
+    ->name('agent.login.submit');
+
+// Admin-only pages
+Route::middleware('admin')->group(function () {
+    // Agent dashboard
+    Route::get('/agent/dashboard', [AdminController::class, 'AdminDashboard'])
+        ->name('agent.dashboard');
+
+    // Admin dashboard (same page, kept for the existing route name)
+    Route::get('/admin/dashboard', [AdminController::class, 'AdminDashboard'])
+        ->name('admin.dashboard');
+
+    Route::post('/agent/logout', [AdminController::class, 'AdminLogout'])
+        ->name('agent.logout');
+});
 
 require __DIR__.'/auth.php';

@@ -2,7 +2,6 @@
 
 namespace Database\Seeders;
 
-use App\Models\Admin;
 use App\Models\User;
 use Illuminate\Database\Console\Seeds\WithoutModelEvents;
 use Illuminate\Database\Seeder;
@@ -24,10 +23,6 @@ class DatabaseSeeder extends Seeder
             'email' => 'test@example.com',
         ]);
 
-        Admin::factory()->create([
-            'first_name' => 'Admin',
-            'last_name' => null,
-            'email' => 'admin@example.com',
-        ]);
+        $this->call(AdminSeeder::class);
     }
 }
