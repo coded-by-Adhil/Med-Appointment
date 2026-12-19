@@ -44,12 +44,24 @@ Route::middleware(['auth', 'verified', 'role:doctor'])->group(function () {
     Route::get('/doctor/dashboard', [DoctorController::class, 'DoctorDashboard'])->name('doctor.dashboard');
 });
 
-Route::get('/admin/dashboard', [AdminController::class, 'AdminDashboard'])->name('admin.dashboard');
 
 Route::middleware('auth')->group(function () {
     Route::get('/profile', [ProfileController::class, 'edit'])->name('profile.edit');
     Route::patch('/profile', [ProfileController::class, 'update'])->name('profile.update');
     Route::delete('/profile', [ProfileController::class, 'destroy'])->name('profile.destroy');
 });
+
+
+// Admin dashboard
+Route::get('/admin/dashboard', [AdminController::class, 'AdminDashboard'])
+    ->name('admin.dashboard');
+
+// Agent login
+Route::get('/agent/login', [AdminController::class, 'AdminLogin'])
+    ->name('agent.login');
+
+// Agent dashboard
+Route::get('/agent/dashboard', [AdminController::class, 'AdminDashboard'])
+    ->name('agent.dashboard');
 
 require __DIR__.'/auth.php';
