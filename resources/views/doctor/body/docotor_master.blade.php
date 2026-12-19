@@ -102,7 +102,10 @@
 		
 		<!-- Sticky Sidebar JS -->
         <script src="{{ asset('backend/assets/plugins/theia-sticky-sidebar/ResizeSensor.js') }}"></script>
-        <script src="{{ asset('backend/assets/plugins/theia-sticky-sidebar/theia-sticky-sidebar.js') }}"></script>
+        <script>
+			// theia-sticky-sidebar.js is not in the theme files; this stand-in stops script.js from failing on its first call.
+			if (!$.fn.theiaStickySidebar) { $.fn.theiaStickySidebar = function () { return this; }; }
+		</script>
 
 		<!-- select JS -->
 		<script src="{{ asset('backend/assets/plugins/select2/js/select2.min.js') }}"></script>

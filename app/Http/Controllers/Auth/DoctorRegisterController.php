@@ -39,14 +39,15 @@ class DoctorRegisterController extends Controller
 
         [$firstName, $lastName] = array_pad(explode(' ', trim($request->name), 2), 2, null);
 
-        $user = User::create([
-            'role' => UserRole::Doctor,
+        $user = new User([
             'first_name' => $firstName,
             'last_name' => $lastName,
             'email' => $request->email,
             'phone' => $request->phone,
             'password' => Hash::make($request->password),
         ]);
+        $user->role = UserRole::Doctor; // stored as 2; never taken from the request
+        $user->save();
 
         event(new Registered($user));
 

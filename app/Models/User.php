@@ -17,7 +17,7 @@ use Laravel\Fortify\TwoFactorAuthenticatable;
 
 /**
  * @property int $id
- * @property UserRole $role
+ * @property UserRole $role 1 = patient, 2 = doctor
  * @property string $first_name
  * @property string|null $last_name
  * @property-read string $name
@@ -44,8 +44,10 @@ use Laravel\Fortify\TwoFactorAuthenticatable;
  * @property Carbon|null $created_at
  * @property Carbon|null $updated_at
  */
+// "role" is deliberately not fillable, so request data can never set it.
+// Set it explicitly instead: $user->role = UserRole::Doctor;
 #[Fillable([
-    'role', 'first_name', 'last_name', 'email', 'phone', 'password', 'profile_photo',
+    'first_name', 'last_name', 'email', 'phone', 'password', 'profile_photo',
     'date_of_birth', 'blood_group', 'address', 'city', 'state', 'country', 'pincode',
     'display_name', 'designation', 'speciality_id', 'is_available',
 ])]

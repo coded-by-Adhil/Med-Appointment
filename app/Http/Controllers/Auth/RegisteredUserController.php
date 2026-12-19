@@ -43,14 +43,15 @@ class RegisteredUserController extends Controller
             'terms.accepted' => 'You must agree to the Terms of Service and Privacy Policy.',
         ]);
 
-        $user = User::create([
-            'role' => UserRole::Patient,
+        $user = new User([
             'first_name' => $request->first_name,
             'last_name' => $request->last_name,
             'email' => $request->email,
             'phone' => $request->phone,
             'password' => Hash::make($request->password),
         ]);
+        $user->role = UserRole::Patient; // stored as 1; never taken from the request
+        $user->save();
 
         event(new Registered($user));
 

@@ -29,7 +29,7 @@ test('new patients can register and land on the patient dashboard', function () 
         ->and($patient->last_name)->toBe('Hayes')
         ->and($patient->phone)->toBe('+91 98765 43210');
 
-    $this->get('/dashboard')->assertOk()->assertSee('Welcome, Hendrita Hayes');
+    $this->get('/dashboard')->assertOk()->assertSee('Dashboard')->assertSee('Hendrita Hayes');
 });
 
 test('patients must accept the terms to register', function () {

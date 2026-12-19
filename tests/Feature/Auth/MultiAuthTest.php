@@ -38,9 +38,15 @@ test('login fails with a wrong password', function () {
 });
 
 test('patient can open the patient dashboard', function () {
-    $this->actingAs(User::factory()->create())
+    $patient = User::factory()->create(['first_name' => 'Hendrita', 'last_name' => 'Hayes']);
+
+    $this->actingAs($patient)
         ->get('/dashboard')
-        ->assertOk();
+        ->assertOk()
+        ->assertSee('patient-sidebar', false)
+        ->assertSee('Hendrita Hayes')
+        ->assertSee('PT'.str_pad((string) $patient->id, 6, '0', STR_PAD_LEFT))
+        ->assertSee('action="'.route('logout').'"', false);
 });
 
 test('doctor can open the doctor dashboard', function () {
@@ -124,3 +130,52 @@ test('doctor registration rejects a duplicate email and phone', function () {
 
     $this->assertGuest();
 });
+
+test('roles are stored as numbers: 1 = patient, 2 = doctor', function () {
+    $patient = User::factory()->create();
+    $doctor = User::factory()->doctor()->create();
+
+    $this->assertDatabaseHas('users', ['id' => $patient->id, 'role' => 1]);
+    $this->assertDatabaseHas('users', ['id' => $doctor->id, 'role' => 2]);
+    expect($patient->fresh()->role)->toBe(UserRole::Patient)
+        ->and($doctor->fresh()->role)->toBe(UserRole::Doctor);
+});
+
+test('doctor registration saves role 2', function () {
+    $this->post('/doctor/register', [
+        'name' => 'Role Check',
+        'email' => 'role-doctor@example.com',
+        'phone' => '9000000002',
+        'password' => 'Password123!',
+    ])->assertRedirect(route('doctor.dashboard'));
+
+    $this->assertDatabaseHas('users', ['email' => 'role-doctor@example.com', 'role' => 2]);
+});
+
+test('a patient cannot make themselves a doctor by sending a role field', function () {
+    $this->post('/register', [
+        'phone' => '9000000001',
+        'first_name' => 'Sneaky',
+        'last_name' => 'Patient',
+        'email' => 'sneaky@example.com',
+        'password' => 'Password123!',
+        'password_confirmation' => 'Password123!',
+        'terms' => '1',
+        'role' => 2,
+    ])->assertRedirect(route('dashboard', absolute: false));
+
+    $this->assertDatabaseHas('users', ['email' => 'sneaky@example.com', 'role' => 1]);
+});
+
+test('role cannot be mass assigned', function () {
+    $user = new User(['first_name' => 'X', 'role' => UserRole::Doctor]);
+
+    expect($user->role)->toBeNull();
+});
+
+test('role names resolve to their numbers', function () {
+    expect(UserRole::fromName('patient')->value)->toBe(1)
+        ->and(UserRole::fromName('Doctor')->value)->toBe(2);
+
+    UserRole::fromName('admin');
+})->throws(InvalidArgumentException::class);

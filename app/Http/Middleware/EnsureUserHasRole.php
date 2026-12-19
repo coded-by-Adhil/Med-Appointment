@@ -2,6 +2,7 @@
 
 namespace App\Http\Middleware;
 
+use App\Enums\UserRole;
 use Closure;
 use Illuminate\Http\Request;
 use Symfony\Component\HttpFoundation\Response;
@@ -23,7 +24,9 @@ class EnsureUserHasRole
             return redirect()->guest(route('login'));
         }
 
-        if ($user->role->value !== $role) {
+        // $role is the name used in the route ("patient" / "doctor"); the
+        // database stores the matching number (1 / 2) via App\Enums\UserRole.
+        if ($user->role !== UserRole::fromName($role)) {
             return redirect()->route($user->dashboardRoute())
                 ->with('error', 'You do not have access to that page.');
         }
