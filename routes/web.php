@@ -64,11 +64,17 @@ Route::post('/agent/login', [AdminController::class, 'AdminLoginSubmit'])
     ->middleware('throttle:10,1')
     ->name('agent.login.submit');
 
+
+
+
+
 // Admin-only pages
 Route::middleware('admin')->group(function () {
     // Agent dashboard
     Route::get('/agent/dashboard', [AdminController::class, 'AdminDashboard'])
         ->name('agent.dashboard');
+
+    Route::get('/agent/spcialities', 'AdminSpcialities')->name('agent.spcialities');
 
     // Admin dashboard (same page, kept for the existing route name)
     Route::get('/admin/dashboard', [AdminController::class, 'AdminDashboard'])

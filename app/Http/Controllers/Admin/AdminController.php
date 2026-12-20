@@ -61,4 +61,10 @@ class AdminController extends Controller
         return redirect()->route('agent.login')->with('status', 'You have been logged out.');
     }
     // End Method
+
+
+     public function AdminSpcialities(){
+        return view('admin.dashboard.spcialities.all_spcialities');
+    }
+     // End Method
 }
