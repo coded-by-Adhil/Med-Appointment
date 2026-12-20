@@ -23,6 +23,7 @@ use App\Http\Controllers\Doctor\DoctorController;
 use App\Http\Controllers\Patient\PatientController;
 use App\Http\Controllers\ProfileController;
 use Illuminate\Support\Facades\Route;
+use App\Http\Controllers\Admin\SpecialityController;
 
 // Route::get('/', function () {
 //     return view('welcome');
@@ -69,12 +70,22 @@ Route::post('/agent/login', [AdminController::class, 'AdminLoginSubmit'])
 
 
 // Admin-only pages
-Route::middleware('admin')->group(function () {
+Route::middleware(['admin'])->group(function () {
+    
     // Agent dashboard
     Route::get('/agent/dashboard', [AdminController::class, 'AdminDashboard'])
         ->name('agent.dashboard');
 
-    Route::get('/agent/spcialities', 'AdminSpcialities')->name('agent.spcialities');
+     Route::get('/agent/spcialities', [SpecialityController::class, 'index'])->name('agent.spcialities');
+
+    Route::post('/agent/spcialities', [SpecialityController::class, 'store'])->name('agent.spcialities.store');
+    
+    Route::put('/agent/spcialities/{id}', [SpecialityController::class, 'update'])->name('agent.spcialities.update');
+    
+    Route::delete('/agent/spcialities/{id}', [SpecialityController::class, 'destroy'])->name('agent.spcialities.destroy');
+
+
+
 
     // Admin dashboard (same page, kept for the existing route name)
     Route::get('/admin/dashboard', [AdminController::class, 'AdminDashboard'])
