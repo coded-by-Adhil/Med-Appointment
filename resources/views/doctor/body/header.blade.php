@@ -142,7 +142,7 @@
                             </div>
                         </div>
                         <a class="dropdown-item" href="{{ route('doctor.dashboard') }}">Dashboard</a>
-                        <a class="dropdown-item" href="doctor-profile-settings.html">Profile Settings</a>
+                        <a class="dropdown-item" href="{{ route('doctor.profile') }}">Profile Settings</a>
                         <form method="POST" action="{{ route('logout') }}">
                             @csrf
                             <button type="submit" class="dropdown-item">Logout</button>

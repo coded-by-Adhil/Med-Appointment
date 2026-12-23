@@ -10,7 +10,12 @@ class DoctorController extends Controller
    public function DoctorDashboard(){
     return view('doctor.index');
    }
-    // End Method 
+    // End Method
+
+   public function DoctorProfile(){
+    return view('doctor.dashboard.profile.doctor_profile');
+   }
+    // End Method
 
 
 }

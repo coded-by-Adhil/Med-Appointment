@@ -43,7 +43,10 @@ Route::get('/patient/logout', [PatientController::class, 'PatientLogout'])->name
 // Doctor only (patients are redirected to /dashboard)
 Route::middleware(['auth', 'verified', 'role:doctor'])->group(function () {
     Route::get('/doctor/dashboard', [DoctorController::class, 'DoctorDashboard'])->name('doctor.dashboard');
+
+    Route::get('/doctor/profile', [DoctorController::class, 'DoctorProfile'])->name('doctor.profile');
 });
+// End Doctor Group Middleware
 
 
 Route::middleware('auth')->group(function () {
