@@ -41,6 +41,15 @@ test('profile settings links in the sidebar and header go to the doctor profile 
         ->and($html)->not->toContain('href="doctor-profile-settings.html"');
 });
 
+test('only doctors can open the experience, education, clinics and hours pages', function (string $route) {
+    $this->actingAs(User::factory()->doctor()->create())->get(route($route))->assertOk();
+
+    $this->actingAs(User::factory()->create())->get(route($route))->assertRedirect(route('dashboard'));
+
+    auth()->logout();
+    $this->get(route($route))->assertRedirect(route('login'));
+})->with(['doctor.experience', 'doctor.education', 'doctor.clinics', 'doctor.hours']);
+
 test('patients cannot open the doctor profile page', function () {
     $this->actingAs(User::factory()->create())
         ->get('/doctor/profile')

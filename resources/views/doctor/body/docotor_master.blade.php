@@ -128,6 +128,9 @@
 		
 		<!-- Custom JS -->
 		<script src="{{ asset('backend/assets/js/script.js') }}"></script>
+
+		<!-- Page scripts -->
+		@stack('scripts')
 		
 	</body>
 </html>

@@ -1,4 +1,4 @@
-@extends('doctor.doctor_master')
+@extends('doctor.body.docotor_master')
 @section('doctor')
 
 	<!-- Profile Settings -->

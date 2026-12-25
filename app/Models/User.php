@@ -10,6 +10,7 @@ use Illuminate\Database\Eloquent\Attributes\Hidden;
 use Illuminate\Database\Eloquent\Casts\Attribute;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Foundation\Auth\User as Authenticatable;
 use Illuminate\Notifications\Notifiable;
 use Illuminate\Support\Carbon;
@@ -91,6 +92,34 @@ class User extends Authenticatable
     public function speciality(): BelongsTo
     {
         return $this->belongsTo(Speciality::class);
+    }
+
+    /**
+     * Languages the doctor speaks.
+     *
+     * @return HasMany<DoctorLanguage, $this>
+     */
+    public function languages(): HasMany
+    {
+        return $this->hasMany(DoctorLanguage::class)->orderBy('id');
+    }
+
+    /**
+     * The doctor's professional memberships.
+     *
+     * @return HasMany<DoctorMembership, $this>
+     */
+    public function memberships(): HasMany
+    {
+        return $this->hasMany(DoctorMembership::class)->orderBy('id');
+    }
+
+    /**
+     * Public URL of the uploaded profile photo, or null when there is none.
+     */
+    public function profilePhotoUrl(): ?string
+    {
+        return $this->profile_photo ? asset('storage/'.$this->profile_photo) : null;
     }
 
     public function isPatient(): bool
