@@ -16,10 +16,10 @@
             </li>
             {{-- These settings pages are not built yet. --}}
             <li class="nav-item">
-                <a class="nav-link" href="#">Experience</a>
+                <a class="nav-link" href="{{ route('doctor.experience') }}">Experience</a>            
             </li>
             <li class="nav-item">
-                <a class="nav-link" href="#">Education</a>
+                <a class="nav-link" href="{{ route('doctor.education') }}">Education</a>            
             </li>
             <li class="nav-item">
                 <a class="nav-link" href="#">Clinics</a>
