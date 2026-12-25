@@ -489,3 +489,10 @@
 				</div>			
 
 @endsection
+
+@push('plugin-scripts')
+		<!-- Dashboard charts -->
+		<script src="{{ asset('admin/assets/plugins/raphael/raphael.min.js') }}"></script>
+		<script src="{{ asset('admin/assets/plugins/morris/morris.min.js') }}"></script>
+		<script src="{{ asset('admin/assets/js/chart.morris.js') }}"></script>
+@endpush

@@ -33,6 +33,9 @@
         <link rel="stylesheet" href="{{ asset('admin/assets/css/feathericon.min.css') }}">
 		
 		<link rel="stylesheet" href="{{ asset('admin/assets/plugins/morris/morris.css') }}">
+
+		{{-- Page-specific CSS (e.g. DataTables on list pages) --}}
+		@stack('styles')
 		
 		<!-- Main CSS -->
         <link rel="stylesheet" href="{{ asset('admin/assets/css/custom.css') }}">
@@ -70,10 +73,11 @@
 		<!-- Slimscroll JS -->
         <script src="{{ asset('admin/assets/plugins/slimscroll/jquery.slimscroll.min.js') }}"></script>
 		
-		<script src="{{ asset('admin/assets/plugins/raphael/raphael.min.js') }}"></script>    
-		<script src="{{ asset('admin/assets/plugins/morris/morris.min.js') }}"></script>  
-		<script src="{{ asset('admin/assets/js/chart.morris.js') }}"></script>
+		{{-- Dashboard charts (raphael/morris) are pushed by admin/index.blade.php only --}}
 		
+		{{-- Page-specific plugins that script.js uses (e.g. DataTables): must load before it --}}
+		@stack('plugin-scripts')
+
 		<!-- Custom JS -->
 		<script  src="{{ asset('admin/assets/js/script.js') }}"></script>
 
