@@ -10,6 +10,27 @@ test('doctor can open the profile settings page', function () {
         ->assertSee('Profile Settings');
 });
 
+test('profile settings page shows the profile form and loads its scripts', function () {
+    $this->actingAs(User::factory()->doctor()->create())
+        ->get('/doctor/profile')
+        ->assertOk()
+        ->assertSeeInOrder(['Basic Details', 'Profile Image', 'Information', 'Known Languages', 'Memberships', 'Save Changes'])
+        ->assertSee('data-role="tagsinput"', false)
+        ->assertSee('bootstrap-tagsinput/css/bootstrap-tagsinput.css', false)
+        ->assertSee('bootstrap-tagsinput/js/bootstrap-tagsinput.js', false)
+        ->assertSee('js/profile-settings.js', false)
+        ->assertDontSee('-settings.html"', false)
+        ->assertDontSee('action="doctor-profile-settings.html"', false);
+
+    foreach ([
+        'backend/assets/plugins/bootstrap-tagsinput/css/bootstrap-tagsinput.css',
+        'backend/assets/plugins/bootstrap-tagsinput/js/bootstrap-tagsinput.js',
+        'backend/assets/js/profile-settings.js',
+    ] as $file) {
+        expect(public_path($file))->toBeFile();
+    }
+});
+
 test('profile settings links in the sidebar and header go to the doctor profile page', function () {
     $html = $this->actingAs(User::factory()->doctor()->create())
         ->get('/doctor/dashboard')
