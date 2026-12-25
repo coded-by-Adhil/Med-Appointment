@@ -22,11 +22,9 @@
                 <a class="nav-link" href="{{ route('doctor.education') }}">Education</a>            
             </li>
             <li class="nav-item">
-                <a class="nav-link" href="#">Clinics</a>
-            </li>
+                <a class="nav-link" href="{{ route('doctor.clinics') }}">Clinics</a>            </li>
             <li class="nav-item">
-                <a class="nav-link" href="#">Business Hours</a>
-            </li>
+                <a class="nav-link" href="{{ route('doctor.hours') }}">Business Hours</a>            </li>
         </ul>
     </div>
 </div>
