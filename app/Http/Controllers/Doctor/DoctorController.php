@@ -3,9 +3,12 @@
 namespace App\Http\Controllers\Doctor;
 
 use App\Http\Controllers\Controller;
+use App\Http\Requests\Doctor\DoctorEducationUpdateRequest;
+use App\Http\Requests\Doctor\DoctorExperienceUpdateRequest;
 use App\Http\Requests\Doctor\DoctorProfileUpdateRequest;
 use Illuminate\Http\Request;
 use Illuminate\Support\Arr;
+use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Storage;
 use Throwable;
@@ -84,15 +87,146 @@ class DoctorController extends Controller
     // End Method
 
 
-    public function DoctorExperience(){
-        return view('doctor.dashboard.profile.doctor_experience');
-   }
-    // End Method 
+    public function DoctorExperience(Request $request){
+        $doctor = $request->user()->load('experiences');
 
-    public function DoctorEducation(){
-        return view('doctor.dashboard.profile.doctor_education');
+        return view('doctor.dashboard.profile.doctor_experience', compact('doctor'));
    }
-    // End Method 
+    // End Method
+
+    public function DoctorExperienceUpdate(DoctorExperienceUpdateRequest $request){
+        $doctor = $request->user();
+        $rows = $request->validated()['experiences'] ?? [];
+
+        $storedFiles = [];   // new logos saved during this request
+        $filesToDelete = []; // old logos to remove once everything is saved
+
+        try {
+            DB::transaction(function () use ($doctor, $rows, $request, &$storedFiles, &$filesToDelete) {
+                $keepIds = [];
+
+                foreach ($rows as $key => $row) {
+                    // An id is only accepted if it belongs to this doctor (checked again here).
+                    $experience = ! empty($row['id'])
+                        ? $doctor->experiences()->findOrFail($row['id'])
+                        : $doctor->experiences()->make();
+
+                    $isCurrent = (bool) $row['is_current'];
+
+                    $experience->fill([
+                        'title' => $row['title'] ?? null,
+                        'hospital' => $row['hospital'],
+                        'location' => $row['location'],
+                        'employment_type' => (int) $row['employment_type'],
+                        'job_description' => $row['job_description'],
+                        'start_date' => Carbon::createFromFormat('d/m/Y', $row['start_date'])->startOfDay(),
+                        'end_date' => $isCurrent ? null : Carbon::createFromFormat('d/m/Y', $row['end_date'])->startOfDay(),
+                        'is_current' => $isCurrent,
+                    ]);
+
+                    $oldLogo = $experience->hospital_logo;
+                    if ($request->hasFile("experiences.$key.logo")) {
+                        $experience->hospital_logo = $storedFiles[] = $request->file("experiences.$key.logo")
+                            ->store('doctor-experience-logos', 'public');
+                    } elseif (! empty($row['remove_logo'])) {
+                        $experience->hospital_logo = null;
+                    }
+                    if ($oldLogo && $oldLogo !== $experience->hospital_logo) {
+                        $filesToDelete[] = $oldLogo;
+                    }
+
+                    $experience->save();
+                    $keepIds[] = $experience->id;
+                }
+
+                // Entries the doctor deleted from the page.
+                $removed = $doctor->experiences()->whereNotIn('id', $keepIds)->get();
+                foreach ($removed as $experience) {
+                    if ($experience->hospital_logo) {
+                        $filesToDelete[] = $experience->hospital_logo;
+                    }
+                    $experience->delete();
+                }
+            });
+        } catch (Throwable $e) {
+            Storage::disk('public')->delete($storedFiles);
+
+            throw $e;
+        }
+
+        Storage::disk('public')->delete($filesToDelete);
+
+        return redirect()->route('doctor.experience')->with('success', 'Experience updated successfully.');
+   }
+    // End Method
+
+    public function DoctorEducation(Request $request){
+        $doctor = $request->user()->load('educations');
+
+        return view('doctor.dashboard.profile.doctor_education', compact('doctor'));
+   }
+    // End Method
+
+    public function DoctorEducationUpdate(DoctorEducationUpdateRequest $request){
+        $doctor = $request->user();
+        $rows = $request->validated()['educations'] ?? [];
+
+        $storedFiles = [];   // new logos saved during this request
+        $filesToDelete = []; // old logos to remove once everything is saved
+
+        try {
+            DB::transaction(function () use ($doctor, $rows, $request, &$storedFiles, &$filesToDelete) {
+                $keepIds = [];
+
+                foreach ($rows as $key => $row) {
+                    // An id is only accepted if it belongs to this doctor (checked again here).
+                    $education = ! empty($row['id'])
+                        ? $doctor->educations()->findOrFail($row['id'])
+                        : $doctor->educations()->make();
+
+                    $education->fill([
+                        'institution' => $row['institution'],
+                        'course' => $row['course'],
+                        'start_date' => Carbon::createFromFormat('d/m/Y', $row['start_date'])->startOfDay(),
+                        'end_date' => Carbon::createFromFormat('d/m/Y', $row['end_date'])->startOfDay(),
+                        'description' => $row['description'],
+                    ]);
+
+                    $oldLogo = $education->institution_logo;
+                    if ($request->hasFile("educations.$key.logo")) {
+                        $education->institution_logo = $storedFiles[] = $request->file("educations.$key.logo")
+                            ->store('doctor-education-logos', 'public');
+                    } elseif (! empty($row['remove_logo'])) {
+                        $education->institution_logo = null;
+                    }
+                    if ($oldLogo && $oldLogo !== $education->institution_logo) {
+                        $filesToDelete[] = $oldLogo;
+                    }
+
+                    $education->save();
+                    $keepIds[] = $education->id;
+                }
+
+                // Entries the doctor deleted from the page.
+                $removed = $doctor->educations()->whereNotIn('id', $keepIds)->get();
+                foreach ($removed as $education) {
+                    if ($education->institution_logo) {
+                        $filesToDelete[] = $education->institution_logo;
+                    }
+                    $education->delete();
+                }
+            });
+        } catch (Throwable $e) {
+            Storage::disk('public')->delete($storedFiles);
+
+            throw $e;
+        }
+
+        Storage::disk('public')->delete($filesToDelete);
+
+        return redirect()->route('doctor.education')->with('success', 'Education updated successfully.');
+   }
+    // End Method
 
     public function DoctorClinics(){
 

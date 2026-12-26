@@ -50,7 +50,11 @@ Route::middleware(['auth', 'verified', 'role:doctor'])->group(function () {
 
     Route::get('/doctor/experience', [DoctorController::class, 'DoctorExperience'])->name('doctor.experience');
 
+    Route::post('/doctor/experience', [DoctorController::class, 'DoctorExperienceUpdate'])->name('doctor.experience.update');
+
     Route::get('/doctor/education', [DoctorController::class, 'DoctorEducation'])->name('doctor.education');
+
+    Route::post('/doctor/education', [DoctorController::class, 'DoctorEducationUpdate'])->name('doctor.education.update');
 
     Route::get('/doctor/clinics', [DoctorController::class, 'DoctorClinics'])->name('doctor.clinics');
 

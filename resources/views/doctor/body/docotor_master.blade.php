@@ -45,6 +45,9 @@
 		<!-- Feathericon CSS -->
     	<link rel="stylesheet" href="{{ asset('backend/assets/css/feather.css') }}">
 
+		<!-- Datetimepicker CSS -->
+		<link rel="stylesheet" href="{{ asset('backend/assets/css/bootstrap-datetimepicker.min.css') }}">
+
 		<!-- Bootstrap Tagsinput CSS -->
 		<link rel="stylesheet" href="{{ asset('backend/assets/plugins/bootstrap-tagsinput/css/bootstrap-tagsinput.css') }}">
 
@@ -116,6 +119,10 @@
 		<!-- Apexchart JS -->
 		<script src="{{ asset('backend/assets/plugins/apex/apexcharts.min.js') }}"></script>
 		<script src="{{ asset('backend/assets/plugins/apex/chart-data.js') }}"></script>
+
+		<!-- Datetimepicker JS (used by .datetimepicker and .timepicker1 fields in script.js) -->
+		<script src="{{ asset('backend/assets/js/moment.min.js') }}"></script>
+		<script src="{{ asset('backend/assets/js/bootstrap-datetimepicker.min.js') }}"></script>
 
 		<!-- Bootstrap Tagsinput JS -->
 		<script src="{{ asset('backend/assets/plugins/bootstrap-tagsinput/js/bootstrap-tagsinput.js') }}"></script>

@@ -115,6 +115,32 @@ class User extends Authenticatable
     }
 
     /**
+     * The doctor's work experience, current job first, then newest first.
+     *
+     * @return HasMany<DoctorExperience, $this>
+     */
+    public function experiences(): HasMany
+    {
+        return $this->hasMany(DoctorExperience::class)
+            ->orderByDesc('is_current')
+            ->orderByDesc('start_date')
+            ->orderByDesc('id');
+    }
+
+    /**
+     * The doctor's education, most recently finished first.
+     *
+     * @return HasMany<DoctorEducation, $this>
+     */
+    public function educations(): HasMany
+    {
+        return $this->hasMany(DoctorEducation::class)
+            ->orderByDesc('end_date')
+            ->orderByDesc('start_date')
+            ->orderByDesc('id');
+    }
+
+    /**
      * Public URL of the uploaded profile photo, or null when there is none.
      */
     public function profilePhotoUrl(): ?string
