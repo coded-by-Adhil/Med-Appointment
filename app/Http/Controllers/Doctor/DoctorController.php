@@ -31,6 +31,14 @@ class DoctorController extends Controller
    }
     // End Method
 
+
+    public function SpecialitiesServices(){
+        return view('doctor.dashboard.services.specialities_services');
+    }
+
+        // End Method
+
+
    public function DoctorProfileUpdate(DoctorProfileUpdateRequest $request){
     $doctor = $request->user();
     $data = $request->validated();

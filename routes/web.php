@@ -116,6 +116,8 @@ Route::middleware(['admin'])->group(function () {
         ->name('agent.logout');
 });
 
+Route::get('/specialities/services', [DoctorController::class, 'SpecialitiesServices'])->name('specialities.services');
+
 
 
 require __DIR__.'/auth.php';
