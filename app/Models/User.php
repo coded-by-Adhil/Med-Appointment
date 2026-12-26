@@ -141,6 +141,16 @@ class User extends Authenticatable
     }
 
     /**
+     * Clinics where the doctor sees patients, in the order they were added.
+     *
+     * @return HasMany<DoctorClinic, $this>
+     */
+    public function clinics(): HasMany
+    {
+        return $this->hasMany(DoctorClinic::class)->orderBy('id');
+    }
+
+    /**
      * Public URL of the uploaded profile photo, or null when there is none.
      */
     public function profilePhotoUrl(): ?string

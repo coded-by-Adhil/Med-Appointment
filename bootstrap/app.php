@@ -7,6 +7,7 @@ use App\Http\Middleware\HandleInertiaRequests;
 use Illuminate\Foundation\Application;
 use Illuminate\Foundation\Configuration\Exceptions;
 use Illuminate\Foundation\Configuration\Middleware;
+use Illuminate\Http\Exceptions\PostTooLargeException;
 use Illuminate\Http\Middleware\AddLinkHeadersForPreloadedAssets;
 use Illuminate\Http\Request;
 
@@ -37,4 +38,16 @@ return Application::configure(basePath: dirname(__DIR__))
         $exceptions->shouldRenderJsonWhen(
             fn (Request $request) => $request->is('api/*') || $request->expectsJson(),
         );
+
+        // Doctor pages: when a form's files are larger than the server accepts (post_max_size
+        // in php.ini), go back to the same page with a message instead of an error page.
+        // This happens before the session starts, so the message is asked for in the URL
+        // (?upload=too-large) and shown by the doctor layout.
+        $exceptions->render(function (PostTooLargeException $e, Request $request) {
+            if ($request->expectsJson() || ! $request->is('doctor/*') || ! $request->isMethod('post')) {
+                return null;
+            }
+
+            return redirect()->to($request->url().'?upload=too-large');
+        });
     })->create();

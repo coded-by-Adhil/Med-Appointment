@@ -3,6 +3,7 @@
 namespace App\Http\Controllers\Doctor;
 
 use App\Http\Controllers\Controller;
+use App\Http\Requests\Doctor\DoctorClinicUpdateRequest;
 use App\Http\Requests\Doctor\DoctorEducationUpdateRequest;
 use App\Http\Requests\Doctor\DoctorExperienceUpdateRequest;
 use App\Http\Requests\Doctor\DoctorProfileUpdateRequest;
@@ -228,12 +229,90 @@ class DoctorController extends Controller
    }
     // End Method
 
-    public function DoctorClinics(){
+    public function DoctorClinics(Request $request){
+        $doctor = $request->user()->load('clinics.images');
 
-        return view('doctor.dashboard.profile.doctor_clinics');
-
+        return view('doctor.dashboard.profile.doctor_clinics', compact('doctor'));
    }
-    // End Method 
+    // End Method
+
+    public function DoctorClinicsUpdate(DoctorClinicUpdateRequest $request){
+        $doctor = $request->user();
+        $rows = $request->validated()['clinics'] ?? [];
+
+        $storedFiles = [];   // new logos and photos saved during this request
+        $filesToDelete = []; // old files to remove once everything is saved
+
+        try {
+            DB::transaction(function () use ($doctor, $rows, $request, &$storedFiles, &$filesToDelete) {
+                $keepIds = [];
+
+                foreach ($rows as $key => $row) {
+                    // An id is only accepted if it belongs to this doctor (checked again here).
+                    $clinic = ! empty($row['id'])
+                        ? $doctor->clinics()->findOrFail($row['id'])
+                        : $doctor->clinics()->make();
+
+                    $clinic->fill([
+                        'name' => $row['name'],
+                        'location' => $row['location'],
+                        'address' => $row['address'],
+                    ]);
+
+                    $oldLogo = $clinic->logo;
+                    if ($request->hasFile("clinics.$key.logo")) {
+                        $clinic->logo = $storedFiles[] = $request->file("clinics.$key.logo")
+                            ->store('doctor-clinic-logos', 'public');
+                    } elseif (! empty($row['remove_logo'])) {
+                        $clinic->logo = null;
+                    }
+                    if ($oldLogo && $oldLogo !== $clinic->logo) {
+                        $filesToDelete[] = $oldLogo;
+                    }
+
+                    $clinic->save();
+                    $keepIds[] = $clinic->id;
+
+                    // Gallery photos the doctor removed (only this clinic's photos can match).
+                    if (! empty($row['remove_images'])) {
+                        $removed = $clinic->images()->whereIn('id', $row['remove_images'])->get();
+                        foreach ($removed as $image) {
+                            $filesToDelete[] = $image->image;
+                            $image->delete();
+                        }
+                    }
+
+                    // New gallery photos.
+                    foreach ($request->file("clinics.$key.gallery") ?? [] as $file) {
+                        $clinic->images()->create([
+                            'image' => $storedFiles[] = $file->store('doctor-clinic-gallery', 'public'),
+                        ]);
+                    }
+                }
+
+                // Clinics the doctor deleted from the page, with their logo and photos.
+                $removedClinics = $doctor->clinics()->whereNotIn('id', $keepIds)->with('images')->get();
+                foreach ($removedClinics as $clinic) {
+                    if ($clinic->logo) {
+                        $filesToDelete[] = $clinic->logo;
+                    }
+                    foreach ($clinic->images as $image) {
+                        $filesToDelete[] = $image->image;
+                    }
+                    $clinic->delete(); // its image rows are removed by the database (cascade)
+                }
+            });
+        } catch (Throwable $e) {
+            Storage::disk('public')->delete($storedFiles);
+
+            throw $e;
+        }
+
+        Storage::disk('public')->delete($filesToDelete);
+
+        return redirect()->route('doctor.clinics')->with('success', 'Clinics updated successfully.');
+   }
+    // End Method
 
   public function DoctorHours(){
 

@@ -83,7 +83,16 @@
 						
 						<div class="col-lg-8 col-xl-9">
 
-			@yield('doctor')				
+			@if (request()->query('upload') === 'too-large')
+				{{-- Set by bootstrap/app.php when a form's files were larger than the server accepts. --}}
+				<div class="alert alert-danger alert-dismissible fade show" role="alert">
+					The files you chose were too large to send together (limit {{ ini_get('post_max_size') }}), so nothing was saved.
+					Please choose fewer or smaller photos and save again.
+					<button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+				</div>
+			@endif
+
+			@yield('doctor')			
 													
 						</div>
 					</div>
