@@ -120,6 +120,8 @@ Route::middleware(['admin'])->group(function () {
         ->name('agent.logout');
 });
 
+Route::get('/doctor/change/password', [DoctorController::class, 'DoctorChangePassword'])->name('doctor.change.password');
+
 
 
 require __DIR__.'/auth.php';
