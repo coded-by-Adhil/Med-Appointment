@@ -9,7 +9,10 @@ use App\Http\Requests\Doctor\DoctorClinicUpdateRequest;
 use App\Http\Requests\Doctor\DoctorEducationUpdateRequest;
 use App\Http\Requests\Doctor\DoctorExperienceUpdateRequest;
 use App\Http\Requests\Doctor\DoctorProfileUpdateRequest;
+use App\Http\Requests\Doctor\DoctorSpecialityServicesUpdateRequest;
 use App\Models\DoctorBusinessHour;
+use App\Models\DoctorService;
+use App\Models\Speciality;
 use Illuminate\Http\Request;
 use Illuminate\Support\Arr;
 use Illuminate\Support\Carbon;
@@ -32,8 +35,55 @@ class DoctorController extends Controller
     // End Method
 
 
-    public function SpecialitiesServices(){
-        return view('doctor.dashboard.services.specialities_services');
+    public function SpecialitiesServices(Request $request){
+        $doctor = $request->user()->load('doctorSpecialities.services');
+        $specialities = Speciality::query()->orderBy('name')->get(['id', 'name']);
+
+        return view('doctor.dashboard.services.specialities_services', compact('doctor', 'specialities'));
+    }
+
+        // End Method
+
+    public function SpecialitiesServicesUpdate(DoctorSpecialityServicesUpdateRequest $request){
+        $doctor = $request->user();
+        $groups = $request->validated()['specialities'] ?? [];
+
+        DB::transaction(function () use ($doctor, $groups) {
+            $keepSpecialityIds = [];
+            $keepServiceIds = [];
+
+            foreach ($groups as $group) {
+                // One row per speciality for each doctor: reuse it when it already exists.
+                $doctorSpeciality = $doctor->doctorSpecialities()->firstOrCreate([
+                    'speciality_id' => (int) $group['speciality_id'],
+                ]);
+                $keepSpecialityIds[] = $doctorSpeciality->id;
+
+                foreach ($group['services'] as $row) {
+                    // A saved service keeps its id (only this doctor's services can match), even
+                    // when it was moved to another speciality, so appointments can point at it.
+                    $service = ! empty($row['id'])
+                        ? DoctorService::query()->ownedBy($doctor)->findOrFail($row['id'])
+                        : new DoctorService;
+
+                    $service->fill([
+                        'name' => $row['name'],
+                        'price' => $row['price'],
+                        'about' => $row['about'] ?? null,
+                    ]);
+                    $service->doctor_speciality_id = $doctorSpeciality->id;
+                    $service->save();
+
+                    $keepServiceIds[] = $service->id;
+                }
+            }
+
+            // Services, then specialities, the doctor deleted from the page.
+            DoctorService::query()->ownedBy($doctor)->whereNotIn('id', $keepServiceIds)->delete();
+            $doctor->doctorSpecialities()->whereNotIn('id', $keepSpecialityIds)->delete();
+        });
+
+        return redirect()->route('specialities.services')->with('success', 'Specialities and services updated successfully.');
     }
 
         // End Method

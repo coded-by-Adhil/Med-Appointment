@@ -11,6 +11,7 @@ use Illuminate\Database\Eloquent\Casts\Attribute;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
+use Illuminate\Database\Eloquent\Relations\HasManyThrough;
 use Illuminate\Foundation\Auth\User as Authenticatable;
 use Illuminate\Notifications\Notifiable;
 use Illuminate\Support\Carbon;
@@ -158,6 +159,26 @@ class User extends Authenticatable
     public function businessHours(): HasMany
     {
         return $this->hasMany(DoctorBusinessHour::class)->orderBy('day_of_week');
+    }
+
+    /**
+     * Specialities the doctor offers ("Specialties & Services"), in the order they were added.
+     *
+     * @return HasMany<DoctorSpeciality, $this>
+     */
+    public function doctorSpecialities(): HasMany
+    {
+        return $this->hasMany(DoctorSpeciality::class)->orderBy('id');
+    }
+
+    /**
+     * All services the doctor offers, under any of their specialities.
+     *
+     * @return HasManyThrough<DoctorService, DoctorSpeciality, $this>
+     */
+    public function services(): HasManyThrough
+    {
+        return $this->hasManyThrough(DoctorService::class, DoctorSpeciality::class);
     }
 
     /**
