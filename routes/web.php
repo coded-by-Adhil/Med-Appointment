@@ -61,6 +61,8 @@ Route::middleware(['auth', 'verified', 'role:doctor'])->group(function () {
     Route::post('/doctor/clinics', [DoctorController::class, 'DoctorClinicsUpdate'])->name('doctor.clinics.update');
 
     Route::get('/doctor/hours', [DoctorController::class, 'DoctorHours'])->name('doctor.hours');
+
+    Route::post('/doctor/hours', [DoctorController::class, 'DoctorHoursUpdate'])->name('doctor.hours.update');
 });
 // End Doctor Group Middleware
 

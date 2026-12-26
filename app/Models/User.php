@@ -151,6 +151,16 @@ class User extends Authenticatable
     }
 
     /**
+     * The doctor's weekly working hours, Monday first (one row per saved day).
+     *
+     * @return HasMany<DoctorBusinessHour, $this>
+     */
+    public function businessHours(): HasMany
+    {
+        return $this->hasMany(DoctorBusinessHour::class)->orderBy('day_of_week');
+    }
+
+    /**
      * Public URL of the uploaded profile photo, or null when there is none.
      */
     public function profilePhotoUrl(): ?string

@@ -2,11 +2,14 @@
 
 namespace App\Http\Controllers\Doctor;
 
+use App\Enums\WeekDay;
 use App\Http\Controllers\Controller;
+use App\Http\Requests\Doctor\DoctorBusinessHoursUpdateRequest;
 use App\Http\Requests\Doctor\DoctorClinicUpdateRequest;
 use App\Http\Requests\Doctor\DoctorEducationUpdateRequest;
 use App\Http\Requests\Doctor\DoctorExperienceUpdateRequest;
 use App\Http\Requests\Doctor\DoctorProfileUpdateRequest;
+use App\Models\DoctorBusinessHour;
 use Illuminate\Http\Request;
 use Illuminate\Support\Arr;
 use Illuminate\Support\Carbon;
@@ -314,12 +317,37 @@ class DoctorController extends Controller
    }
     // End Method
 
-  public function DoctorHours(){
+  public function DoctorHours(Request $request){
+    $doctor = $request->user()->load('businessHours');
 
-    return view('doctor.dashboard.profile.doctor_hours');
-
+    return view('doctor.dashboard.profile.doctor_hours', compact('doctor'));
    }
-    // End Method 
+    // End Method
+
+  public function DoctorHoursUpdate(DoctorBusinessHoursUpdateRequest $request){
+    $doctor = $request->user();
+    $hours = $request->validated()['hours'];
+
+    // One row per day of the week: update it, or create it the first time.
+    DB::transaction(function () use ($doctor, $hours) {
+        foreach (WeekDay::cases() as $day) {
+            $row = $hours[$day->value];
+            $isOpen = (bool) $row['is_open'];
+
+            $doctor->businessHours()->updateOrCreate(
+                ['day_of_week' => $day->value],
+                [
+                    'is_open' => $isOpen,
+                    'start_time' => $isOpen ? Carbon::createFromFormat('!'.DoctorBusinessHour::DISPLAY_FORMAT, $row['start_time'])->format('H:i:s') : null,
+                    'end_time' => $isOpen ? Carbon::createFromFormat('!'.DoctorBusinessHour::DISPLAY_FORMAT, $row['end_time'])->format('H:i:s') : null,
+                ]
+            );
+        }
+    });
+
+    return redirect()->route('doctor.hours')->with('success', 'Business hours updated successfully.');
+   }
+    // End Method
 
 
 }
