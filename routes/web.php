@@ -20,6 +20,7 @@
 
 use App\Http\Controllers\Admin\AdminController;
 use App\Http\Controllers\Doctor\DoctorController;
+use App\Http\Controllers\Frontend\HomeController;
 use App\Http\Controllers\Patient\PatientController;
 use App\Http\Controllers\ProfileController;
 use Illuminate\Support\Facades\Route;
@@ -29,9 +30,7 @@ use App\Http\Controllers\Admin\SpecialityController;
 //     return view('welcome');
 // });
 
-Route::get('/', function () {
-    return view('frontend.index');
-});
+Route::get('/', [HomeController::class, 'index']);
 
 // Patient only (doctors are redirected to /doctor/dashboard)
 Route::get('/dashboard', function () {

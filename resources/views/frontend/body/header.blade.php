@@ -27,7 +27,7 @@
                         </li>
                         <li>
                             <a class="dropdown-item rounded d-flex align-items-center" href="javascript:void(0);">
-                                <img src="assets/img/flags/arab-flag.svg" class="me-2" alt="flag">ARA
+                                <img src="{{ asset('backend/assets/img/flags/arab-flag.svg') }}" class="me-2" alt="flag">ARA
                             </a>
                         </li>
                         <li>
