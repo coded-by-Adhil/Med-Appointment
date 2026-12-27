@@ -131,6 +131,8 @@ Route::middleware(['auth', 'verified', 'role:patient'])->group(function () {
 
     Route::get('/patient/setting', [PatientController::class, 'PatientSetting'])->name('patient.setting');
 
+    Route::post('/patient/setting', [PatientController::class, 'PatientSettingUpdate'])->name('patient.setting.update');
+
     Route::get('/patient/change/password', [PatientController::class, 'PatientChangePassword'])->name('patient.change.password');
 
   });

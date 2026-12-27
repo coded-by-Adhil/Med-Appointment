@@ -69,6 +69,11 @@
 								<div class="alert alert-warning">{{ session('error') }}</div>
 							@endif
 
+							@if (request()->query('upload') === 'too-large')
+								{{-- Set by bootstrap/app.php when a form's files were larger than the server accepts. --}}
+								<div class="alert alert-danger">The file you chose was too large (limit {{ ini_get('post_max_size') }}), so nothing was saved.</div>
+							@endif
+
 							@yield('patient')
 						</div>
 					</div>
@@ -117,6 +122,8 @@
 		
 		<!-- Custom JS -->
 		<script src="{{ asset('backend/assets/js/script.js') }}"></script>
+
+		@stack('scripts')
 		
 	</body>
 </html>

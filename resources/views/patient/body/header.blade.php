@@ -504,13 +504,13 @@
 								<li class="nav-item dropdown has-arrow logged-item">
 									<a href="#" class="nav-link ps-0" data-bs-toggle="dropdown">
 										<span class="user-img">
-											<img class="rounded-circle" src="{{ asset('backend/assets/img/doctors-dashboard/profile-06.jpg') }}" width="31" alt="Darren Elder">
+											<img class="rounded-circle" src="{{ auth()->user()->profilePhotoUrl() ?? asset('backend/assets/img/doctors-dashboard/profile-06.jpg') }}" width="31" alt="Darren Elder">
 										</span>
 									</a>
 									<div class="dropdown-menu dropdown-menu-end">
 										<div class="user-header">
 											<div class="avatar avatar-sm">
-												<img src="{{ asset('backend/assets/img/doctors-dashboard/profile-06.jpg') }}" alt="User Image" class="avatar-img rounded-circle">
+												<img src="{{ auth()->user()->profilePhotoUrl() ?? asset('backend/assets/img/doctors-dashboard/profile-06.jpg') }}" alt="User Image" class="avatar-img rounded-circle">
 											</div>
 											<div class="user-text">
 												<h6>{{ auth()->user()->name }}</h6>
@@ -518,7 +518,7 @@
 											</div>
 										</div>
 										<a class="dropdown-item" href="{{ route('dashboard') }}">Dashboard</a>
-										<a class="dropdown-item" href="profile-settings.html">Profile Settings</a>
+										<a class="dropdown-item" href="{{ route('patient.setting') }}">Profile Settings</a>
 										<form method="POST" action="{{ route('logout') }}">
 											@csrf
 											<button type="submit" class="dropdown-item">Logout</button>

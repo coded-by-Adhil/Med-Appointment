@@ -39,12 +39,12 @@ return Application::configure(basePath: dirname(__DIR__))
             fn (Request $request) => $request->is('api/*') || $request->expectsJson(),
         );
 
-        // Doctor pages: when a form's files are larger than the server accepts (post_max_size
+        // Doctor and patient pages: when a form's files are larger than the server accepts (post_max_size
         // in php.ini), go back to the same page with a message instead of an error page.
         // This happens before the session starts, so the message is asked for in the URL
-        // (?upload=too-large) and shown by the doctor layout.
+        // (?upload=too-large) and shown by the doctor and patient layouts.
         $exceptions->render(function (PostTooLargeException $e, Request $request) {
-            if ($request->expectsJson() || ! $request->is('doctor/*') || ! $request->isMethod('post')) {
+            if ($request->expectsJson() || ! $request->is('doctor/*', 'patient/*') || ! $request->isMethod('post')) {
                 return null;
             }
 

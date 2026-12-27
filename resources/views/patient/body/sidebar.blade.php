@@ -1,11 +1,11 @@
 							<div class="profile-sidebar patient-sidebar profile-sidebar-new">
 								<div class="widget-profile pro-widget-content">
 									<div class="profile-info-widget">
-										<a href="profile-settings.html" class="booking-doc-img">
-											<img src="{{ asset('backend/assets/img/doctors-dashboard/profile-06.jpg') }}" alt="User Image">
+										<a href="{{ route('patient.setting') }}" class="booking-doc-img">
+											<img src="{{ auth()->user()->profilePhotoUrl() ?? asset('backend/assets/img/doctors-dashboard/profile-06.jpg') }}" alt="User Image">
 										</a>
 										<div class="profile-det-info">
-											<h3><a href="profile-settings.html">{{ auth()->user()->name }}</a></h3>
+											<h3><a href="{{ route('patient.setting') }}">{{ auth()->user()->name }}</a></h3>
 											<div class="patient-details">
 												<h5 class="mb-0">Patient ID : PT{{ str_pad(auth()->user()->id, 6, '0', STR_PAD_LEFT) }}</h5>
 											</div>
@@ -18,7 +18,7 @@
 								<div class="dashboard-widget">
 									<nav class="dashboard-menu">
 										<ul>
-											<li class="active">
+											<li class="{{ request()->routeIs('dashboard') ? 'active' : '' }}">
 												<a href="{{ route('dashboard') }}">
 													<i class="isax isax-category-2"></i>
 													<span>Dashboard</span>
@@ -73,7 +73,7 @@
 													<span>Vitals</span>
 												</a>
 											</li>
-											<li>
+											<li class="{{ request()->routeIs('patient.setting', 'patient.change.password') ? 'active' : '' }}">
 												<a href="{{ route('patient.setting') }}">
 													<i class="isax isax-setting-2"></i>
 													<span>Settings</span>
