@@ -3,10 +3,12 @@
 namespace App\Http\Controllers\Patient;
 
 use App\Http\Controllers\Controller;
+use App\Http\Requests\Patient\PatientPasswordUpdateRequest;
 use App\Http\Requests\Patient\PatientProfileUpdateRequest;
 use Illuminate\Http\Request;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Storage;
 use Throwable;
 
@@ -74,6 +76,32 @@ class PatientController extends Controller
 
      public function PatientChangePassword(){
        return view('patient.dashboard.setting.change_password');
+    }
+    // End Method
+
+     public function PatientPasswordUpdate(PatientPasswordUpdateRequest $request){
+        $patient = $request->user();
+
+        // The current password was checked against this patient's own saved password.
+        // The "hashed" cast on User stores the new one as a hash.
+        $patient->password = $request->validated('password');
+        $patient->save();
+
+        // Sign the patient out everywhere: this browser, other devices and "remember me".
+        Auth::guard('web')->logout();
+
+        if (config('session.driver') === 'database') {
+            DB::connection(config('session.connection'))
+                ->table(config('session.table', 'sessions'))
+                ->where('user_id', $patient->id)
+                ->delete();
+        }
+
+        $request->session()->invalidate();
+        $request->session()->regenerateToken();
+
+        return redirect()->route('login')
+            ->with('status', 'Your password has been changed. Please log in with your new password.');
     }
     // End Method 
 

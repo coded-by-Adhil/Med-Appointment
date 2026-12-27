@@ -135,6 +135,11 @@ Route::middleware(['auth', 'verified', 'role:patient'])->group(function () {
 
     Route::get('/patient/change/password', [PatientController::class, 'PatientChangePassword'])->name('patient.change.password');
 
+    // Limited to 6 tries a minute, so the current password cannot be guessed over and over.
+    Route::post('/patient/change/password', [PatientController::class, 'PatientPasswordUpdate'])
+        ->middleware('throttle:6,1')
+        ->name('patient.change.password.update');
+
   });
 /// End Patient Group Middleware
 
