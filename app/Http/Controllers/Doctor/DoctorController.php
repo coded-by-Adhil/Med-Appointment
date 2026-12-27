@@ -8,6 +8,7 @@ use App\Http\Requests\Doctor\DoctorBusinessHoursUpdateRequest;
 use App\Http\Requests\Doctor\DoctorClinicUpdateRequest;
 use App\Http\Requests\Doctor\DoctorEducationUpdateRequest;
 use App\Http\Requests\Doctor\DoctorExperienceUpdateRequest;
+use App\Http\Requests\Doctor\DoctorPasswordUpdateRequest;
 use App\Http\Requests\Doctor\DoctorProfileUpdateRequest;
 use App\Http\Requests\Doctor\DoctorSpecialityServicesUpdateRequest;
 use App\Models\DoctorBusinessHour;
@@ -16,6 +17,7 @@ use App\Models\Speciality;
 use Illuminate\Http\Request;
 use Illuminate\Support\Arr;
 use Illuminate\Support\Carbon;
+use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Storage;
 use Throwable;
@@ -37,6 +39,33 @@ class DoctorController extends Controller
     public function DoctorChangePassword(){
         return view('doctor.dashboard.changepassword.change_password');
     }
+    // End Method
+
+    public function DoctorPasswordUpdate(DoctorPasswordUpdateRequest $request){
+        $doctor = $request->user();
+
+        // The old password was checked against this doctor's own saved password.
+        // The "hashed" cast on User stores the new one as a hash.
+        $doctor->password = $request->validated('password');
+        $doctor->save();
+
+        // Sign the doctor out everywhere: this browser, other devices and "remember me".
+        Auth::guard('web')->logout();
+
+        if (config('session.driver') === 'database') {
+            DB::connection(config('session.connection'))
+                ->table(config('session.table', 'sessions'))
+                ->where('user_id', $doctor->id)
+                ->delete();
+        }
+
+        $request->session()->invalidate();
+        $request->session()->regenerateToken();
+
+        return redirect()->route('login')
+            ->with('status', 'Your password has been changed. Please log in with your new password.');
+    }
+    // End Method
 
 
     public function SpecialitiesServices(Request $request){

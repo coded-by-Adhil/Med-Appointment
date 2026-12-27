@@ -18,6 +18,18 @@ class PatientController extends Controller
         return redirect('/login');
     }
 
+     public function PatientSetting(){
+
+        return view('patient.dashboard.setting.patient_setting');
+    
+        }
+    // End Method
+
+     public function PatientChangePassword(){
+       return view('patient.dashboard.setting.change_password');
+    }
+    // End Method 
+
 
 
 } 

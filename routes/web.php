@@ -67,6 +67,13 @@ Route::middleware(['auth', 'verified', 'role:doctor'])->group(function () {
     Route::get('/specialities/services', [DoctorController::class, 'SpecialitiesServices'])->name('specialities.services');
 
     Route::post('/specialities/services', [DoctorController::class, 'SpecialitiesServicesUpdate'])->name('specialities.services.update');
+
+    Route::get('/doctor/change/password', [DoctorController::class, 'DoctorChangePassword'])->name('doctor.change.password');
+
+    // Limited to 6 tries a minute, so the old password cannot be guessed over and over.
+    Route::post('/doctor/change/password', [DoctorController::class, 'DoctorPasswordUpdate'])
+        ->middleware('throttle:6,1')
+        ->name('doctor.change.password.update');
 });
 // End Doctor Group Middleware
 
@@ -120,7 +127,14 @@ Route::middleware(['admin'])->group(function () {
         ->name('agent.logout');
 });
 
-Route::get('/doctor/change/password', [DoctorController::class, 'DoctorChangePassword'])->name('doctor.change.password');
+Route::middleware(['auth', 'verified', 'role:patient'])->group(function () {
+
+    Route::get('/patient/setting', [PatientController::class, 'PatientSetting'])->name('patient.setting');
+
+    Route::get('/patient/change/password', [PatientController::class, 'PatientChangePassword'])->name('patient.change.password');
+
+  });
+/// End Patient Group Middleware
 
 
 
