@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers\Doctor;
 
+use App\Enums\BookingStatus;
 use App\Enums\WeekDay;
 use App\Http\Controllers\Controller;
 use App\Http\Requests\Doctor\DoctorBusinessHoursUpdateRequest;
@@ -11,6 +12,7 @@ use App\Http\Requests\Doctor\DoctorExperienceUpdateRequest;
 use App\Http\Requests\Doctor\DoctorPasswordUpdateRequest;
 use App\Http\Requests\Doctor\DoctorProfileUpdateRequest;
 use App\Http\Requests\Doctor\DoctorSpecialityServicesUpdateRequest;
+use App\Models\Booking;
 use App\Models\DoctorBusinessHour;
 use App\Models\DoctorService;
 use App\Models\Speciality;
@@ -24,8 +26,22 @@ use Throwable;
 
 class DoctorController extends Controller
 {
-   public function DoctorDashboard(){
-    return view('doctor.index');
+   public function DoctorDashboard(Request $request){
+    $mine = fn () => Booking::query()->where('doctor_id', $request->user()->id);
+    $active = fn () => $mine()->where('status', '!=', BookingStatus::Cancelled);
+    $today = now(config('booking.timezone'))->toDateString();
+    $with = ['payment', 'patient:id,first_name,last_name,profile_photo'];
+
+    return view('doctor.index', [
+        'totalPatients' => $active()->distinct()->count('patient_id'),
+        'patientsToday' => $active()->whereDate('appointment_date', $today)->distinct()->count('patient_id'),
+        'appointmentsToday' => $active()->whereDate('appointment_date', $today)->count(),
+        'requests' => $mine()->where('status', BookingStatus::Pending)->with($with)
+            ->orderBy('appointment_date')->orderBy('start_time')->limit(5)->get(),
+        'nextBooking' => $mine()->where('status', BookingStatus::Confirmed)->whereDate('appointment_date', '>=', $today)
+            ->with($with)->orderBy('appointment_date')->orderBy('start_time')->first(),
+        'invoices' => $mine()->with($with)->latest('id')->limit(5)->get(),
+    ]);
    }
     // End Method
 

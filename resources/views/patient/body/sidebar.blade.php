@@ -24,8 +24,8 @@
 													<span>Dashboard</span>
 												</a>
 											</li>
-											<li>
-												<a href="patient-appointments.html">
+											<li class="{{ request()->routeIs('patient.bookings*') ? 'active' : '' }}">
+												<a href="{{ route('patient.bookings') }}">
 													<i class="isax isax-calendar-1"></i>
 													<span>My Appointments</span>
 												</a>
@@ -55,7 +55,7 @@
 												</a>
 											</li>
 											<li>
-												<a href="patient-invoices.html">
+												<a href="{{ route('patient.bookings') }}">
 													<i class="isax isax-document-text"></i>
 													<span>Invoices</span>
 												</a>

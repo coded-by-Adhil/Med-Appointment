@@ -74,13 +74,5 @@ class HomeController extends Controller
 
         return view('frontend.doctor_details', compact('doctor', 'isDemo'));
     }
-
-
-      public function DoctorBooking($id){
-
-        return view('frontend.doctor_booking');
-        
-    }   
-    //end method 
-
+    // end method
 }

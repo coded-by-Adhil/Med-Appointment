@@ -1,9 +1,7 @@
 @extends('doctor.body.docotor_master')
 @section('doctor')
 
-@if (session('error'))
-<div class="alert alert-warning">{{ session('error') }}</div>
-@endif
+@include('doctor.dashboard.appointments.flash')
 
 <div class="row">
 <div class="col-xl-4 d-flex">
@@ -11,8 +9,7 @@
         <div class="dashboard-widget-box">
             <div class="dashboard-content-info">
                 <h6>Total Patient</h6>
-                <h4>978</h4>
-                <span class="text-success"><i class="fa-solid fa-arrow-up"></i>15% From Last Week</span>
+                <h4>{{ $totalPatients }}</h4>
             </div>
             <div class="dashboard-widget-icon">
                 <span class="dash-icon-box"><i class="fa-solid fa-user-injured"></i></span>
@@ -21,8 +18,7 @@
         <div class="dashboard-widget-box">
             <div class="dashboard-content-info">
                 <h6>Patients Today</h6>
-                <h4>80</h4>
-                <span class="text-danger"><i class="fa-solid fa-arrow-up"></i>15% From Yesterday</span>
+                <h4>{{ $patientsToday }}</h4>
             </div>
             <div class="dashboard-widget-icon">
                 <span class="dash-icon-box"><i class="fa-solid fa-user-clock"></i></span>
@@ -31,8 +27,7 @@
         <div class="dashboard-widget-box">
             <div class="dashboard-content-info">
                 <h6>Appointments Today</h6>
-                <h4>50</h4>
-                <span class="text-success"><i class="fa-solid fa-arrow-up"></i>20% From Yesterday</span>
+                <h4>{{ $appointmentsToday }}</h4>
             </div>
             <div class="dashboard-widget-icon">
                 <span class="dash-icon-box"><i class="fa-solid fa-calendar-days"></i></span>
@@ -43,166 +38,12 @@
 <div class="col-xl-8 d-flex">
     <div class="dashboard-card w-100">
         <div class="dashboard-card-head">
-            <div class="header-title">
-                <h5>Appointment</h5>
-            </div>
-            <div class="dropdown header-dropdown">
-                <a class="dropdown-toggle nav-tog" data-bs-toggle="dropdown" href="javascript:void(0);">
-                    Last 7 Days
-                </a>
-                <div class="dropdown-menu dropdown-menu-end">
-                    <a href="javascript:void(0);" class="dropdown-item">
-                        Today
-                    </a>
-                    <a href="javascript:void(0);" class="dropdown-item">
-                        This Month
-                    </a>
-                    <a href="javascript:void(0);" class="dropdown-item">
-                        Last 7 Days
-                    </a>
-                </div>
-            </div>
-            
+            <div class="header-title"><h5>Appointment Requests</h5></div>
+            <div class="card-view-link"><a href="{{ route('doctor.appointments') }}">View All</a></div>
         </div>
         <div class="dashboard-card-body">
-            <div class="table-responsive">
-                <table class="table dashboard-table appoint-table">
-    <tbody>
-        <tr>
-            <td>
-                <div class="patient-info-profile">
-                    <a href="appointments.html" class="table-avatar">
-                        <img src="{{ asset('backend/assets/img/doctors-dashboard/profile-01.jpg') }}" alt="Img">
-                    </a>
-                    <div class="patient-name-info">
-                        <span>#Apt0001</span>
-                        <h5><a href="appointments.html">Adrian Marshall</a></h5>
-                    </div>
-                </div>
-                
-            </td>
-            <td>
-                <div class="appointment-date-created">
-                    <h6>11 Nov 2024 10.45 AM</h6>
-                    <span class="badge table-badge">General</span>
-                </div>
-            </td>
-            <td>
-                <div class="apponiment-actions d-flex align-items-center">
-                    <a href="#" class="text-success-icon me-2"><i class="fa-solid fa-check"></i></a>
-                    <a href="#" class="text-danger-icon"><i class="fa-solid fa-xmark"></i></a>
-                </div>
-            </td>
-        </tr>
-        <tr>
-            <td>
-                <div class="patient-info-profile">
-                    <a href="appointments.html" class="table-avatar">
-                       <img src="{{ asset('backend/assets/img/doctors-dashboard/profile-01.jpg') }}" alt="Img">
-                    </a>
-                    <div class="patient-name-info">
-                        <span>#Apt0002</span>
-                        <h5><a href="appointments.html">Kelly Stevens</a></h5>
-                    </div>
-                </div>
-                
-            </td>
-            <td>
-                <div class="appointment-date-created">
-                    <h6>10 Nov 2024 11.00 AM</h6>
-                    <span class="badge table-badge">Clinic Consulting</span>
-                </div>
-            </td>
-            <td>
-                <div class="apponiment-actions d-flex align-items-center">
-                    <a href="#" class="text-success-icon me-2"><i class="fa-solid fa-check"></i></a>
-                    <a href="#" class="text-danger-icon"><i class="fa-solid fa-xmark"></i></a>
-                </div>
-            </td>
-        </tr>
-        <tr>
-            <td>
-                <div class="patient-info-profile">
-                    <a href="appointments.html" class="table-avatar">
-                       <img src="{{ asset('backend/assets/img/doctors-dashboard/profile-01.jpg') }}" alt="Img">
-                    </a>
-                    <div class="patient-name-info">
-                        <span>#Apt0003</span>
-                        <h5><a href="appointments.html">Samuel Anderson</a></h5>
-                    </div>
-                </div>
-                
-            </td>
-            <td>
-                <div class="appointment-date-created">
-                    <h6>03 Nov 2024 02.00 PM</h6>
-                    <span class="badge table-badge">General</span>
-                </div>
-            </td>
-            <td>
-                <div class="apponiment-actions d-flex align-items-center">
-                    <a href="#" class="text-success-icon me-2"><i class="fa-solid fa-check"></i></a>
-                    <a href="#" class="text-danger-icon"><i class="fa-solid fa-xmark"></i></a>
-                </div>
-            </td>
-        </tr>
-        <tr>
-            <td>
-                <div class="patient-info-profile">
-                    <a href="appointments.html" class="table-avatar">
-                       <img src="{{ asset('backend/assets/img/doctors-dashboard/profile-01.jpg') }}" alt="Img">
-                    </a>
-                    <div class="patient-name-info">
-                        <span>#Apt0004</span>
-                        <h5><a href="appointments.html">Catherine Griffin</a></h5>
-                    </div>
-                </div>
-                
-            </td>
-            <td>
-                <div class="appointment-date-created">
-                    <h6>01 Nov 2024 04.00 PM</h6>
-                    <span class="badge table-badge">Clinic Consulting</span>
-                </div>
-            </td>
-            <td>
-                <div class="apponiment-actions d-flex align-items-center">
-                    <a href="#" class="text-success-icon me-2"><i class="fa-solid fa-check"></i></a>
-                    <a href="#" class="text-danger-icon"><i class="fa-solid fa-xmark"></i></a>
-                </div>
-            </td>
-        </tr>
-        <tr>
-            <td>
-                <div class="patient-info-profile">
-                    <a href="appointments.html" class="table-avatar">
-                        <img src="{{ asset('backend/assets/img/doctors-dashboard/profile-01.jpg') }}" alt="Img">
-                    </a>
-                    <div class="patient-name-info">
-                        <span>#Apt0005</span>
-                        <h5><a href="appointments.html">Robert Hutchinson</a></h5>
-                    </div>
-                </div>
-                
-            </td>
-            <td>
-                <div class="appointment-date-created">
-                    <h6>28 Oct 2024 05.30 PM</h6>
-                    <span class="badge table-badge">General</span>
-                </div>
-            </td>
-            <td>
-                <div class="apponiment-actions d-flex align-items-center">
-                    <a href="#" class="text-success-icon me-2"><i class="fa-solid fa-check"></i></a>
-                    <a href="#" class="text-danger-icon"><i class="fa-solid fa-xmark"></i></a>
-                </div>
-            </td>
-        </tr>
-    </tbody>
-</table>
-            </div>
+            @include('doctor.dashboard.appointments.table', ['bookings' => $requests])
         </div>
-        
     </div>
 </div>
 <div class="col-xl-5 d-flex">
@@ -285,199 +126,55 @@
             <div class="title-card">
                 <h5>Upcoming Appointment</h5>
             </div>
-            <div class="upcoming-patient-info">
-                <div class="info-details">
-                    <span class="img-avatar"><img src="{{ asset('backend/assets/img/doctors-dashboard/profile-01.jpg') }}" alt="Img"></span>
-                    <div class="name-info">
-                        <span>#Apt0001</span>
-                        <h6>Adrian Marshall</h6>
+            @if ($nextBooking)
+                <div class="upcoming-patient-info">
+                    <div class="info-details">
+                        <span class="img-avatar"><img src="{{ $nextBooking->patient->photoOrInitialsUrl() }}" alt="Patient"></span>
+                        <div class="name-info">
+                            <span>#{{ $nextBooking->number }}</span>
+                            <h6>{{ $nextBooking->patientName() }}</h6>
+                        </div>
                     </div>
-                    
+                    <div class="date-details">
+                        <span>{{ $nextBooking->speciality_name }}</span>
+                        <h6>{{ $nextBooking->whenLabel() }}</h6>
+                    </div>
+                    <div class="circle-bg">
+                        <img src="{{ asset('backend/assets/img/bg/dashboard-circle-bg.png') }}" alt="Img">
+                    </div>
                 </div>
-                <div class="date-details">
-                    <span>General visit</span>
-                    <h6>Today, 10:45 AM</h6>
+                <div class="appointment-card-footer">
+                    <h5><i class="isax {{ $nextBooking->appointment_type->icon() }}"></i>{{ $nextBooking->appointment_type->label() }} Appointment</h5>
+                    <div class="btn-appointments">
+                        <a href="{{ route('doctor.appointments.show', $nextBooking) }}" class="btn">View Details</a>
+                    </div>
                 </div>
-                <div class="circle-bg">
-                    <img src="{{ asset('backend/assets/img/bg/dashboard-circle-bg.png') }}" alt="Img">
-                </div>
-            </div>
-            <div class="appointment-card-footer">
-                <h5><i class="fa-solid fa-video"></i>Video Appointment</h5>
-                <div class="btn-appointments">
-                    <a href="chat-doctor.html" class="btn">Chat Now</a>
-                    <a href="doctor-appointment-start.html" class="btn">Start Appointment</a>
-                </div>
-            </div>
+            @else
+                <div class="upcoming-patient-info"><p class="mb-0 text-white">No confirmed appointments yet.</p></div>
+            @endif
         </div>
         <div class="dashboard-card w-100">
-            <div class="dashboard-card-head">
-                <div class="header-title">
-                    <h5>Recent Invoices</h5>
-                </div>
-                <div class="card-view-link">
-                    <a href="invoices.html">View All</a>
-                </div>
-            </div>
-            <div class="dashboard-card-body">
-                <div class="table-responsive">
-                    <table class="table dashboard-table">
-                        <tbody>
+        <div class="dashboard-card-head">
+            <div class="header-title"><h5>Recent Invoices</h5></div>
+        </div>
+        <div class="dashboard-card-body">
+            <div class="table-responsive">
+                <table class="table dashboard-table">
+                    <tbody>
+                        @forelse ($invoices as $booking)
                             <tr>
-                                <td>
-                                    <div class="patient-info-profile">
-                                        <a href="invoices.html" class="table-avatar">
-                                            <img src="assets/img/doctors-dashboard/profile-01.jpg" alt="Img">
-                                        </a>
-                                        <div class="patient-name-info">
-                                            <h5><a href="invoices.html">Adrian</a></h5>
-                                            <span>#Apt0001</span>
-                                        </div>
-                                    </div>
-                                </td>
-                                <td>
-                                    <div class="appointment-date-created">
-                                        <span class="paid-text">Amount</span>
-                                        <h6>$450</h6>
-                                    </div>
-                                </td>
-                                <td>
-                                    <div class="appointment-date-created">
-                                        <span class="paid-text">Paid On</span>
-                                        <h6>11 Nov 2024</h6>
-                                    </div>
-                                </td>	
-                                <td>
-                                    <div class="apponiment-view d-flex align-items-center">
-                                        <a href="invoice-view.html"><i class="isax isax-eye4"></i></a>
-                                    </div>
-                                </td>
+                                <td><a href="{{ route('doctor.appointments.show', $booking) }}">{{ $booking->patientName() }}</a><br><small>{{ $booking->invoiceNumber() }}</small></td>
+                                <td>${{ number_format((float) $booking->total_amount, 2) }}</td>
+                                <td>{{ $booking->payment?->statusLabel() }}</td>
                             </tr>
-                            <tr>
-                                <td>
-                                    <div class="patient-info-profile">
-                                        <a href="#" class="table-avatar">
-                                            <img src="assets/img/doctors-dashboard/profile-02.jpg" alt="Img">
-                                        </a>
-                                        <div class="patient-name-info">
-                                            <h5><a href="#">Kelly</a></h5>
-                                            <span>#Apt0002</span>
-                                        </div>
-                                    </div>
-                                </td>
-                                <td>
-                                    <div class="appointment-date-created">
-                                        <span class="paid-text">Paid On</span>
-                                        <h6>10 Nov 2024</h6>
-                                    </div>
-                                </td>
-                                <td>
-                                    <div class="appointment-date-created">
-                                        <span class="paid-text">Amount</span>
-                                        <h6>$500</h6>
-                                    </div>
-                                </td>
-                                <td>
-                                    <div class="apponiment-view d-flex align-items-center">
-                                        <a href="#"><i class="isax isax-eye4"></i></a>
-                                    </div>
-                                </td>
-                            </tr>
-                            <tr>
-                                <td>
-                                    <div class="patient-info-profile">
-                                        <a href="#" class="table-avatar">
-                                            <img src="assets/img/doctors-dashboard/profile-03.jpg" alt="Img">
-                                        </a>
-                                        <div class="patient-name-info">
-                                            <h5><a href="#">Samuel</a></h5>
-                                            <span>#Apt0003</span>
-                                        </div>
-                                    </div>
-                                </td>
-                                <td>
-                                    <div class="appointment-date-created">
-                                        <span class="paid-text">Paid On</span>
-                                        <h6>03 Nov 2024</h6>
-                                    </div>
-                                </td>
-                                <td>
-                                    <div class="appointment-date-created">
-                                        <span class="paid-text">Amount</span>
-                                        <h6>$320</h6>
-                                    </div>
-                                </td>
-                                <td>
-                                    <div class="apponiment-view d-flex align-items-center">
-                                        <a href="#"><i class="isax isax-eye4"></i></a>
-                                    </div>
-                                </td>
-                            </tr>
-                            <tr>
-                                <td>
-                                    <div class="patient-info-profile">
-                                        <a href="#" class="table-avatar">
-                                            <img src="assets/img/doctors-dashboard/profile-04.jpg" alt="Img">
-                                        </a>
-                                        <div class="patient-name-info">
-                                            <h5><a href="#">Catherine</a></h5>
-                                            <span>#Apt0004</span>
-                                        </div>
-                                    </div>
-                                </td>
-                                <td>
-                                    <div class="appointment-date-created">
-                                        <span class="paid-text">Paid On</span>
-                                        <h6>01 Nov 2024</h6>
-                                    </div>
-                                </td>
-                                <td>
-                                    <div class="appointment-date-created">
-                                        <span class="paid-text">Amount</span>
-                                        <h6>$240</h6>
-                                    </div>
-                                </td>
-                                <td>
-                                    <div class="apponiment-view d-flex align-items-center">
-                                        <a href="#"><i class="isax isax-eye4"></i></a>
-                                    </div>
-                                </td>
-                            </tr>
-                            <tr>
-                                <td>
-                                    <div class="patient-info-profile">
-                                        <a href="#" class="table-avatar">
-                                            <img src="assets/img/doctors-dashboard/profile-05.jpg" alt="Img">
-                                        </a>
-                                        <div class="patient-name-info">
-                                            <h5><a href="#">Robert</a></h5>
-                                            <span>#Apt0005</span>
-                                        </div>
-                                    </div>
-                                </td>
-                                <td>
-                                    <div class="appointment-date-created">
-                                        <span class="paid-text">Paid On</span>
-                                        <h6>28 Oct 2024</h6>
-                                    </div>
-                                </td>
-                                <td>
-                                    <div class="appointment-date-created">
-                                        <span class="paid-text">Amount</span>
-                                        <h6>$380</h6>
-                                    </div>
-                                </td>
-                                <td>
-                                    <div class="apponiment-view d-flex align-items-center">
-                                        <a href="#"><i class="isax isax-eye4"></i></a>
-                                    </div>
-                                </td>
-                            </tr>
-                        </tbody>
-                    </table>
-                </div>
+                        @empty
+                            <tr><td class="text-center">No invoices yet.</td></tr>
+                        @endforelse
+                    </tbody>
+                </table>
             </div>
         </div>
+    </div>
     </div>
     
 </div>

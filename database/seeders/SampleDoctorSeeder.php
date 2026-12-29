@@ -3,6 +3,7 @@
 namespace Database\Seeders;
 
 use App\Enums\UserRole;
+use App\Enums\WeekDay;
 use App\Models\Speciality;
 use App\Models\User;
 use Illuminate\Database\Seeder;
@@ -35,7 +36,9 @@ class SampleDoctorSeeder extends Seeder
         foreach ($doctors as [$first, $last, $designation, $specialityName, $clinic, $location, $service, $price, $available]) {
             $email = strtolower($first.'.'.$last).'@sample.example.com';
 
-            if (User::where('email', $email)->exists()) {
+            if ($existing = User::where('email', $email)->first()) {
+                $this->addHours($existing);
+
                 continue;
             }
 
@@ -58,6 +61,23 @@ class SampleDoctorSeeder extends Seeder
             $doctor->clinics()->create(['name' => $clinic, 'location' => $location, 'address' => $location]);
             $doctor->doctorSpecialities()->create(['speciality_id' => $speciality->id])
                 ->services()->create(['name' => $service, 'price' => $price]);
+            $this->addHours($doctor);
+        }
+    }
+
+    /** Monday to Saturday, 9 to 5, so sample doctors can be booked. */
+    private function addHours(User $doctor): void
+    {
+        if ($doctor->businessHours()->exists()) {
+            return;
+        }
+
+        foreach (WeekDay::cases() as $day) {
+            $open = $day !== WeekDay::Sunday;
+            $doctor->businessHours()->create([
+                'day_of_week' => $day, 'is_open' => $open,
+                'start_time' => $open ? '09:00:00' : null, 'end_time' => $open ? '17:00:00' : null,
+            ]);
         }
     }
 }

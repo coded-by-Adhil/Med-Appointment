@@ -20,15 +20,16 @@
     $firstStart = $doctor->experiences->min('start_date');
     $yearsInPractice = $firstStart ? (int) $firstStart->diffInYears(today()) : 0;
 
+    $today = today(config('booking.timezone'));
+
     // Weekly hours, and the coming open days within the next two weeks.
     $hours = $doctor->businessHours->keyBy(fn ($hour) => $hour->day_of_week->value);
-    $todayHours = $hours->get(today()->dayOfWeekIso);
+    $todayHours = $hours->get($today->dayOfWeekIso);
     $openDates = collect(range(0, 13))
-        ->map(fn ($offset) => today()->addDays($offset))
+        ->map(fn ($offset) => $today->addDays($offset))
         ->filter(fn ($date) => $hours->get($date->dayOfWeekIso)?->is_open);
 
-    // The booking page is not built yet; the link starts working once its route exists.
-    $bookingUrl = Route::has('doctor.booking') ? route('doctor.booking', $doctor->id) : '#';
+    $bookingUrl = route('doctor.booking', $doctor->id);
     $placeholderLogo = asset('backend/assets/img/icons/building-icon.svg');
 
     // Only sections with something to show get a tab.
@@ -74,6 +75,10 @@
 <!-- Page Content -->
 <div class="content">
     <div class="container">
+
+        @if (session('error'))
+            <div class="alert alert-warning">{{ session('error') }}</div>
+        @endif
 
         <!-- Doctor Widget -->
         <div class="card doc-profile-card">
@@ -372,7 +377,7 @@
                                 <li>
                                     <div class="today-hours">
                                         <h6>Today</h6>
-                                        <span>{{ today()->format('j M Y') }}</span>
+                                        <span>{{ $today->format('j M Y') }}</span>
                                     </div>
                                     <div class="availed">
                                         @if ($todayHours?->is_open)

@@ -2,7 +2,7 @@
 
 Doctor appointment system built with Laravel.
 
-**Last updated:** 2026-12-29 (last feature commit: `549b67c`)
+**Last updated:** 2026-12-29 (last feature commit: `864a6ce`)
 
 > **Starting a new session?** Ask: "Read progress.md before we start."
 
@@ -70,23 +70,34 @@ country-code plugin that is not loaded, so avoid that id.
   - Real doctors show only saved data. Sample doctors (`@sample.example.com`) also get demo content
     (`app/Support/DemoDoctorProfile.php`), which is never saved.
 
+### Booking (built 2026-12-29)
+- [x] `/doctor/booking/{id}/{step}`: logged-in patients only. Speciality and services, type, date and time,
+  information, payment, confirmation. Rules are in `app/Support/BookingRules.php`.
+- [x] Tables `bookings` and `payments`. Status: Pending, Confirmed, Completed, Cancelled.
+- [x] Times: 30-minute slots from business hours, 30 days ahead, India time (`config/booking.php`).
+- [x] Patient: dashboard, My Appointments, printable invoice.
+- [x] Doctor: dashboard, `/doctor/appointments` (confirm, complete, cancel).
+- Payment is test mode (no gateway). Only card type and last 4 digits are saved. Cancelling marks it Refunded.
+
 ## 4. Not done yet
 
+- [ ] Real payment gateway and real refunds
+- [ ] Email notifications, patient cancel and reschedule
+
 - [ ] Doctor bio field (the details page shows a bio only for sample doctors)
-- [ ] Booking page (`doctor.booking` route). "Book Now" links to `#` until it exists.
 - [ ] Other home page sections in `resources/views/frontend/layout/`. They are not included yet;
       some need things that don't exist (`SiteSetting` model, FAQ data).
 - [ ] Ratings and favourites (removed from the doctor cards for now)
-- [ ] Patient sidebar pages still pointing to template `.html` files (appointments, favourites,
-      dependants, medical records, wallet, invoices, messages, vitals)
+- [ ] Patient sidebar pages still pointing to template `.html` files (favourites, dependants,
+      medical records, wallet, messages, vitals). Parts of both dashboards are still template data.
 
 ## 5. Known issues
 
 - 10 tests fail in the starter-kit tests (two-factor, profile, settings, security). The last full run
-  had 261 of 276 passing (5 not run or skipped).
+  had 273 of 288 passing (5 not run or skipped).
 - The public header (uncommitted) links to `index.html`, `login.html` and `register.html`, and no longer
   shows Dashboard/Logout to signed-in users.
-- "Today" on the details page uses the app time zone, which is UTC.
+- Deleting a patient or doctor account also deletes their bookings and payments.
 - The home page downloads about 5.8 MB, mostly theme CSS, fonts and images.
 - Uploaded photos are not resized (up to 4 MB each).
 
@@ -108,3 +119,5 @@ Add a short entry here after each piece of work.
   profile and change password. Made the home page doctor list dynamic. Created this file.
 - **2026-12-29:** Made the doctor details page dynamic, with tests in
   `tests/Feature/Frontend/DoctorDetailsTest.php`. Full run: 10 starter-kit tests failing, same before and after.
+- **2026-12-29:** Built the booking system, payments, invoices and appointment lists, with tests in
+  `tests/Feature/Booking/`. The sample seeder now adds business hours.

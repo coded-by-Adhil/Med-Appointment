@@ -29,21 +29,24 @@
         <div class="dashboard-widget">
             <nav class="dashboard-menu">
                 <ul>
-                    <li class="active">
-                        <a href="doctor-dashboard.html">
+                    <li class="{{ request()->routeIs('doctor.dashboard') ? 'active' : '' }}">
+                        <a href="{{ route('doctor.dashboard') }}">
                             <i class="isax isax-category-2"></i>
                             <span>Dashboard</span>
                         </a>
                     </li>
                     <li>
-                        <a href="doctor-request.html">
+                        <a href="{{ route('doctor.appointments', ['status' => 'pending']) }}">
                             <i class="isax isax-clipboard-tick"></i>
                             <span>Requests</span>
-                            <small class="unread-msg">2</small>
+                            @php($pending = \App\Models\Booking::where('doctor_id', auth()->id())->where('status', \App\Enums\BookingStatus::Pending)->count())
+                            @if ($pending)
+                                <small class="unread-msg">{{ $pending }}</small>
+                            @endif
                         </a>
                     </li>
-                    <li>
-                        <a href="appointments.html">
+                    <li class="{{ request()->routeIs('doctor.appointments*') ? 'active' : '' }}">
+                        <a href="{{ route('doctor.appointments') }}">
                             <i class="isax isax-calendar-1"></i>
                             <span>Appointments</span>
                         </a>

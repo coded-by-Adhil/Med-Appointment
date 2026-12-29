@@ -106,7 +106,7 @@
 									<div class="favourites-dashboard w-100">
 										<div class="book-appointment-head">
 											<h3><span>Book a new</span>Appointment</h3>
-											<span class="add-icon"><a href="search.html"><i class="fa-solid fa-circle-plus"></i></a></span>
+											<span class="add-icon"><a href="{{ url('/') }}"><i class="fa-solid fa-circle-plus"></i></a></span>
 										</div>
 										<div class="dashboard-card w-100">
 											<div class="dashboard-card-head">
@@ -174,100 +174,26 @@
 							</div>
 							<div class="row">
 								<div class="col-xl-5 d-flex flex-column">
-									<div class="dashboard-card flex-fill">
-										<div class="dashboard-card-head">
-											<div class="header-title">
-												<h5>Appointment</h5>
-											</div>
-											<div class="card-view-link">
-												<div class="owl-nav slide-nav text-end nav-control"></div>
-											</div>
-										</div>
-										<div class="dashboard-card-body">
-											<div class="apponiment-dates">
-												<ul class="appointment-calender-slider owl-carousel">
-													<li>
-														<a href="#">
-															<h5>19 <span>Mon</span></h5>
-														</a>
-													</li>
-													<li>
-														<a href="#">
-															<h5>20 <span>Mon</span></h5>
-														</a>
-													</li>
-													<li>
-														<a href="#" class="available-date">
-															<h5>21 <span>Tue</span></h5>
-														</a>
-													</li>
-													<li>
-														<a href="#" class="available-date">
-															<h5>22 <span>Wed</span></h5>
-														</a>
-													</li>
-													<li>
-														<a href="#">
-															<h5>23 <span>Thu</span></h5>
-														</a>
-													</li>
-													<li>
-														<a href="#">
-															<h5>24 <span>Fri</span></h5>
-														</a>
-													</li>
-													<li>
-														<a href="#">
-															<h5>25 <span>Sat</span></h5>
-														</a>
-													</li>
-												</ul>
-												<div class="appointment-dash-card">
-													<div class="doctor-fav-list">
-														<div class="doctor-info-profile">
-															<a href="#" class="table-avatar">
-																<img src="{{ asset('backend/assets/img/doctors-dashboard/doctor-profile-img.jpg') }}" alt="Img">
-															</a>
-															<div class="doctor-name-info">
-																<h5><a href="#">Dr.Edalin Hendry</a></h5>
-																<span class="fs-12 fw-medium">Dentist</span>
-															</div>
-														</div>
-														<a href="#" class="cal-plus-icon"><i class="isax isax-hospital5"></i></a>
-													</div>
-													<div class="date-time">
-														<p><i class="isax isax-clock5"></i>21 Mar 2024 - 10:30 PM </p>
-													</div>
-													<div class="card-btns gap-3">
-														<a href="chat.html" class="btn btn-md btn-light rounded-pill"><i class="isax isax-messages-25"></i>Chat Now</a>
-														<a href="patient-appointments.html" class="btn  btn-md btn-primary-gradient rounded-pill"><i class="isax isax-calendar-tick5"></i>Attend</a>
-													</div>
-												</div>
-												<div class="appointment-dash-card">
-													<div class="doctor-fav-list">
-														<div class="doctor-info-profile">
-															<a href="#" class="table-avatar">
-																<img src="{{ asset('backend/assets/img/doctors/doctor-17.jpg') }}" alt="Img">
-															</a>
-															<div class="doctor-name-info">
-																<h5><a href="#">Dr.Juliet Gabriel</a></h5>
-																<span class="fs-12 fw-medium">Cardiologist</span>
-															</div>
-														</div>
-														<a href="#" class="cal-plus-icon"><i class="isax isax-video5"></i></a>
-													</div>
-													<div class="date-time">
-														<p><i class="isax isax-clock5"></i>22 Mar 2024 - 10:30 PM  </p>
-													</div>
-													<div class="card-btns gap-3">
-														<a href="chat.html" class="btn btn-md btn-light rounded-pill"><i class="isax isax-messages-25"></i>Chat Now</a>
-														<a href="patient-appointments.html" class="btn  btn-md btn-primary-gradient rounded-pill"><i class="isax isax-calendar-tick5"></i>Attend</a>
-													</div>
-												</div>
-											</div>
-										</div>
-										
-									</div>
+									<div class="dashboard-card w-100">
+    <div class="dashboard-card-head">
+        <div class="header-title"><h5>Upcoming Appointments</h5></div>
+        <div class="card-view-link"><a href="{{ route('patient.bookings') }}">View All</a></div>
+    </div>
+    <div class="dashboard-card-body">
+        @forelse ($upcoming as $booking)
+            <div class="d-flex justify-content-between align-items-center border rounded p-3 mb-2">
+                <div>
+                    <h6 class="mb-1"><a href="{{ route('patient.bookings.show', $booking) }}">{{ $booking->doctor->display_name ?: 'Dr. '.$booking->doctor->name }}</a></h6>
+                    <p class="mb-0 fs-14">{{ $booking->whenLabel() }}</p>
+                    <p class="mb-0 fs-14">{{ $booking->appointment_type->label() }}</p>
+                </div>
+                <span class="badge {{ $booking->status->badge() }}">{{ $booking->status->label() }}</span>
+            </div>
+        @empty
+            <p class="mb-0">No upcoming appointments.</p>
+        @endforelse
+    </div>
+</div>
 									<div class="dashboard-card flex-fill">
 										<div class="dashboard-card-head">
 											<div class="header-title">
@@ -412,78 +338,26 @@
 											</div>
 										</div>
 									</div>
-									<div class="dashboard-card flex-fill">
-										<div class="dashboard-card-head">
-											<div class="header-title">
-												<h5>Past Appointments</h5>
-											</div>
-											<div class="card-view-link">
-												<div class="owl-nav slide-nav2 text-end nav-control"></div>
-											</div>
-										</div>
-										<div class="dashboard-card-body">
-											<div class="past-appointments-slider owl-carousel">
-												<div class="appointment-dash-card past-appointment mt-0">
-													<div class="doctor-fav-list">
-														<div class="doctor-info-profile">
-															<a href="#" class="table-avatar">
-																<img src="{{ asset('backend/assets/img/doctors-dashboard/doctor-profile-img.jpg') }}" alt="Img">
-															</a>
-															<div class="doctor-name-info">
-																<h5><a href="#">Dr.Edalin Hendry</a></h5>
-																<span>Dental Specialist</span>
-															</div>
-														</div>
-														<span class="bg-orange badge"><i class="isax isax-video5 me-1"></i>30 Min</span>
-													</div>
-													<div class="appointment-date-info">
-														<h6>Thursday, Mar 2024</h6>
-														<ul>
-															<li>
-																<span><i class="isax isax-clock5"></i></span>Time : 04:00 PM - 04:30 PM (30 Min)
-															</li>
-															<li>
-																<span><i class="isax isax-location5"></i></span>Newyork, United States
-															</li>
-														</ul>
-													</div>
-													<div class="card-btns">
-														<a href="patient-appointments.html" class="btn btn-md btn-outline-primary ms-0 me-3 rounded-pill">Reschedule</a>
-														<a href="patient-appointment-details.html" class="btn btn-md btn-primary-gradient rounded-pill">View Details</a>
-													</div>
-												</div>
-												<div class="appointment-dash-card past-appointment mt-0">
-													<div class="doctor-fav-list">
-														<div class="doctor-info-profile">
-															<a href="#" class="table-avatar">
-																<img src="{{ asset('backend/assets/img/doctors/doctor-17.jpg') }}" alt="Img">
-															</a>
-															<div class="doctor-name-info">
-																<h5><a href="#">Dr.Juliet Gabriel</a></h5>
-																<span>Cardiologist</span>
-															</div>
-														</div>
-														<span class="bg-orange badge"><i class="isax isax-video5 me-1"></i>30 Min</span>
-													</div>
-													<div class="appointment-date-info">
-														<h6>Friday, Mar 2024</h6>
-														<ul>
-															<li>
-																<span><i class="isax isax-clock5"></i></span>Time : 03:00 PM - 03:30 PM (30 Min)
-															</li>
-															<li>
-																<span><i class="isax isax-location5"></i></span>Newyork, United States
-															</li>
-														</ul>
-													</div>
-													<div class="card-btns">
-														<a href="patient-appointments.html" class="btn btn-md btn-outline-primary ms-0 me-3 rounded-pill">Reschedule</a>
-														<a href="medical-details.html" class="btn btn-md btn-primary-gradient rounded-pill">View Details</a>
-													</div>
-												</div>
-											</div>
-										</div>
-									</div>
+									<div class="dashboard-card w-100">
+    <div class="dashboard-card-head">
+        <div class="header-title"><h5>Past Appointments</h5></div>
+        <div class="card-view-link"><a href="{{ route('patient.bookings') }}">View All</a></div>
+    </div>
+    <div class="dashboard-card-body">
+        @forelse ($past as $booking)
+            <div class="d-flex justify-content-between align-items-center border rounded p-3 mb-2">
+                <div>
+                    <h6 class="mb-1"><a href="{{ route('patient.bookings.show', $booking) }}">{{ $booking->doctor->display_name ?: 'Dr. '.$booking->doctor->name }}</a></h6>
+                    <p class="mb-0 fs-14">{{ $booking->whenLabel() }}</p>
+                    <p class="mb-0 fs-14">{{ $booking->appointment_type->label() }}</p>
+                </div>
+                <span class="badge {{ $booking->status->badge() }}">{{ $booking->status->label() }}</span>
+            </div>
+        @empty
+            <p class="mb-0">No past appointments.</p>
+        @endforelse
+    </div>
+</div>
 									<div class="dashboard-card flex-fill">
 										<div class="dashboard-card-head">
 											<div class="header-title">
@@ -564,114 +438,10 @@
 												   
 												   <!-- Appointments Tab -->
 												   <div id="appoint-tab" class="tab-pane fade show active">
-													<div class="custom-new-table">
-														<div class="table-responsive">
-															<table class="table table-hover table-center mb-0">
-																<thead>
-																	<tr>
-																		<th>ID</th>
-																		<th>Doctor</th>
-																		<th>Date</th>
-																		<th>Type</th>
-																		<th>Status</th>
-																	</tr>
-																</thead>
-																<tbody>
-																	<tr>
-																		<td>
-																			<a href="javascript:void(0);"><span class="link-primary">#AP1236</span></a>
-																		</td>
-																		<td>
-																			<h2 class="table-avatar">
-																				<a href="doctor-profile.html" class="avatar avatar-sm me-2">
-																					<img class="avatar-img rounded-3" src="{{ asset('backend/assets/img/doctors/doctor-thumb-24.jpg') }}" alt="User Image">
-																				</a>
-																				<a href="doctor-profile.html">Dr. Robert Womack</a>
-																			</h2>
-																		</td>
-																		<td>21 Mar 2024, 10:30 AM</td>
-																		<td>Video call</td>
-																		<td>
-																			<span class="badge badge-xs p-2 badge-soft-purple inline-flex align-items-center"><i class="fa-solid fa-circle me-1 fs-5"></i>Upcoming</span>
-																		</td>
-																	</tr>
-																	<tr>
-																		<td>
-																			<a href="javascript:void(0);"><span class="link-primary">#AP3656</span></a>
-																		</td>	
-																		<td>
-																			<h2 class="table-avatar">
-																				<a href="doctor-profile.html" class="avatar avatar-sm me-2">
-																					<img class="avatar-img rounded-3" src="{{ asset('backend/assets/img/doctors/doctor-thumb-23.jpg') }}" alt="User Image">
-																				</a>
-																				<a href="doctor-profile.html">Dr. Patricia Cassidy</a>
-																			</h2>
-																		</td>
-																		<td>28 Mar 2024, 11:40 AM</td>	
-																	 <td>Clinic Visit</td>
-																	 <td>
-																		<span class="badge badge-xs p-2 badge-soft-purple inline-flex align-items-center"><i class="fa-solid fa-circle me-1 fs-5"></i>Completed</span>
-																	 </td>
-																 </tr>
-																 <tr>
-																	 <td>
-																		<a href="javascript:void(0);"><span class="link-primary">#AP1246</span></a>
-																	 </td>	
-																	 <td>
-																		 <h2 class="table-avatar">
-																			 <a href="doctor-profile.html" class="avatar avatar-sm me-2">
-																				 <img class="avatar-img rounded-3" src="{{ asset('backend/assets/img/doctors/doctor-thumb-22.jpg') }}" alt="User Image">
-																			 </a>
-																			 <a href="doctor-profile.html">Dr. Kevin Evans</a>
-																		 </h2>
-																	 </td>
-																	 <td>02 Apr 2024, 09:20 AM</td>	
-																	 <td>Audio Call</td>
-																	 <td>
-																		<span class="badge badge-xs p-2 badge-soft-success inline-flex align-items-center"><i class="fa-solid fa-circle me-1 fs-5"></i>Completed</span>
-																	 </td>
-																 </tr>
-																 <tr>
-																	 <td>
-																		<a href="javascript:void(0);"><span class="link-primary">#AP6985</span></a> 
-																	 </td>
-																	 <td>
-																		 <h2 class="table-avatar">
-																			 <a href="doctor-profile.html" class="avatar avatar-sm me-2">
-																				 <img class="avatar-img rounded-3" src="{{ asset('backend/assets/img/doctors/doctor-thumb-25.jpg') }}" alt="User Image">
-																			 </a>
-																			 <a href="doctor-profile.html">Dr. Lisa Keating</a>
-																		 </h2>
-																	 </td>
-																	 <td>15 Apr 2024, 04:10 PM</td>		
-																	 <td>Clinic Visit</td>
-																	 <td>
-																		<span class="badge badge-xs p-2 badge-soft-danger inline-flex align-items-center"><i class="fa-solid fa-circle me-1 fs-5"></i>Cancelled</span>
-																	 </td>
-																 </tr>
-																 <tr>
-																	 <td>
-																		<a href="javascript:void(0);"><span class="link-primary">#AP3659</span></a>
-																	 </td>	
-																	 <td>
-																		 <h2 class="table-avatar">
-																			 <a href="doctor-profile.html" class="avatar avatar-sm me-2">
-																				 <img class="avatar-img rounded-3" src="{{ asset('backend/assets/img/doctors/doctor-thumb-26.jpg') }}" alt="User Image">
-																			 </a>
-																			 <a href="doctor-profile.html">Dr. John Hammer</a>
-																		 </h2>
-																	 </td>
-																	 <td>10 May 2024, 06:00 PM</td>	
-																	 <td>Video Call</td>
-																	 <td>
-																		<span class="badge badge-xs p-2 badge-soft-purple inline-flex align-items-center"><i class="fa-solid fa-circle me-1 fs-5"></i>Upcoming</span>
-																	 </td>
-																 </tr>
-																</tbody>
-															</table>
-														</div>
-													</div>
-												   </div>
+    <div class="custom-new-table">
+        @include('patient.dashboard.bookings.table')
+    </div>
+</div>
 												   <!-- /Appointments Tab -->
 												   
 												   <!-- Medical Records Tab -->
@@ -1006,145 +776,27 @@
 
 													 <!--Invoices Tab -->
 												   <div class="tab-pane fade" id="invoice-tab">
-														<div class="custom-table">
-															<div class="table-responsive">
-																<table class="table table-center mb-0">
-																	<thead>
-																		<tr>
-																			<th>ID</th>
-																			<th>Doctor</th>
-																			<th>Appointment Date</th>
-																			<th>Booked on</th>
-																			<th>Amount</th>
-																			<th>Action</th>
-																		</tr>
-																	</thead>
-																	<tbody>
-																		<tr>
-																			<td><a href="#" data-bs-toggle="modal" data-bs-target="#invoice_view" class="link-primary">#INV1236</a></td>
-																			<td>
-																				<h2 class="table-avatar">
-																					<a href="doctor-profile.html" class="avatar avatar-sm me-2">
-																						<img class="avatar-img rounded-3" src="{{ asset('backend/assets/img/doctors/doctor-thumb-21.jpg') }}" alt="User Image">
-																					</a>
-																					<a href="doctor-profile.html">Edalin Hendry</a>
-																				</h2>
-																			</td>
-																			<td>24 Mar 2024</td>
-																			<td>21 Mar 2024</td>
-																			<td>$300</td>
-																			<td>
-																				<div class="action-item">
-																					<a href="javascript:void(0);" data-bs-toggle="modal" data-bs-target="#invoice_view">
-																						<i class="isax isax-link-2"></i>
-																					</a>
-																					<a href="javascript:void(0);" data-bs-toggle="modal" data-bs-target="#delete_modal">
-																						<i class="isax isax-trash"></i>
-																					</a>
-																				</div>
-																			</td>
-																		</tr>
-																		<tr>
-																			<td><a href="#" data-bs-toggle="modal" data-bs-target="#invoice_view" class="link-primary">#NV3656</a></td>
-																			<td>
-																				<h2 class="table-avatar">
-																					<a href="doctor-profile.html" class="avatar avatar-sm me-2">
-																						<img class="avatar-img rounded-3" src="{{ asset('backend/assets/img/doctors/doctor-thumb-13.jpg') }}" alt="User Image">
-																					</a>
-																					<a href="doctor-profile.html">John Homes</a>
-																				</h2>
-																			</td>
-																			<td>17 Mar 2024</td>
-																			<td>14 Mar 2024</td>
-																			<td>$450</td>
-																			<td>
-																				<div class="action-item">
-																					<a href="javascript:void(0);" data-bs-toggle="modal" data-bs-target="#invoice_view">
-																						<i class="isax isax-link-2"></i>
-																					</a>
-																					<a href="javascript:void(0);" data-bs-toggle="modal" data-bs-target="#delete_modal">
-																						<i class="isax isax-trash"></i>
-																					</a>
-																				</div>
-																			</td>
-																		</tr>
-																		<tr>
-																			<td><a href="#" data-bs-toggle="modal" data-bs-target="#invoice_view" class="link-primary">#INV1246</a></td>
-																			<td>
-																				<h2 class="table-avatar">
-																					<a href="doctor-profile.html" class="avatar avatar-sm me-2">
-																						<img class="avatar-img rounded-3" src="{{ asset('backend/assets/img/doctors/doctor-thumb-03.jpg') }}" alt="User Image">
-																					</a>
-																					<a href="doctor-profile.html">Shanta Neill</a>
-																				</h2>
-																			</td>
-																			<td>11 Mar 2024</td>
-																			<td>07 Mar 2024</td>
-																			<td>$250</td>
-																			<td>
-																				<div class="action-item">
-																					<a href="javascript:void(0);" data-bs-toggle="modal" data-bs-target="#invoice_view">
-																						<i class="isax isax-link-2"></i>
-																					</a>
-																					<a href="javascript:void(0);" data-bs-toggle="modal" data-bs-target="#delete_modal">
-																						<i class="isax isax-trash"></i>
-																					</a>
-																				</div>
-																			</td>
-																		</tr>
-																		<tr>
-																			<td><a href="#" data-bs-toggle="modal" data-bs-target="#invoice_view" class="link-primary">#INV6985</a></td>
-																			<td>
-																				<h2 class="table-avatar">
-																					<a href="doctor-profile.html" class="avatar avatar-sm me-2">
-																						<img class="avatar-img rounded-3" src="{{ asset('backend/assets/img/doctors/doctor-thumb-08.jpg') }}" alt="User Image">
-																					</a>
-																					<a href="doctor-profile.html">Anthony Tran</a>
-																				</h2>
-																			</td>
-																			<td>26 Feb 2024</td>
-																			<td>23 Feb 2024</td>
-																			<td>$320</td>
-																			<td>
-																				<div class="action-item">
-																					<a href="javascript:void(0);" data-bs-toggle="modal" data-bs-target="#invoice_view">
-																						<i class="isax isax-link-2"></i>
-																					</a>
-																					<a href="javascript:void(0);" data-bs-toggle="modal" data-bs-target="#delete_modal">
-																						<i class="isax isax-trash"></i>
-																					</a>
-																				</div>
-																			</td>
-																		</tr>
-																		<tr>
-																			<td><a href="#" data-bs-toggle="modal" data-bs-target="#invoice_view"  class="link-primary">#INV3659</a></td>
-																			<td>
-																				<h2 class="table-avatar">
-																					<a href="doctor-profile.html" class="avatar avatar-sm me-2">
-																						<img class="avatar-img rounded-3" src="{{ asset('backend/assets/img/doctors/doctor-thumb-01.jpg') }}" alt="User Image">
-																					</a>
-																					<a href="doctor-profile.html">Susan Lingo</a>
-																				</h2>
-																			</td>
-																			<td>18 Feb 2024</td>
-																			<td>15 Feb 2024</td>
-																			<td>$480</td>
-																			<td>
-																				<div class="action-item">
-																					<a href="javascript:void(0);" data-bs-toggle="modal" data-bs-target="#invoice_view">
-																						<i class="isax isax-link-2"></i>
-																					</a>
-																					<a href="javascript:void(0);" data-bs-toggle="modal" data-bs-target="#delete_modal">
-																						<i class="isax isax-trash"></i>
-																					</a>
-																				</div>
-																			</td>
-																		</tr>
-																	</tbody>
-																</table>
-															</div>
-														</div>
-												   </div>
+    <div class="custom-new-table">
+        <div class="table-responsive">
+            <table class="table table-center mb-0">
+                <thead><tr><th>Invoice</th><th>Doctor</th><th>Paid On</th><th>Amount</th><th>Payment</th></tr></thead>
+                <tbody>
+                    @forelse ($bookings as $booking)
+                        <tr>
+                            <td><a href="{{ route('patient.bookings.show', $booking) }}">{{ $booking->invoiceNumber() }}</a></td>
+                            <td>{{ $booking->doctor->display_name ?: 'Dr. '.$booking->doctor->name }}</td>
+                            <td>{{ $booking->payment?->paid_at->format('j M Y') }}</td>
+                            <td>${{ number_format((float) $booking->total_amount, 2) }}</td>
+                            <td>{{ $booking->payment?->statusLabel() }}</td>
+                        </tr>
+                    @empty
+                        <tr><td colspan="5" class="text-center">No invoices yet.</td></tr>
+                    @endforelse
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
 												    <!-- Invoices Tab -->
 													   
 											   </div>

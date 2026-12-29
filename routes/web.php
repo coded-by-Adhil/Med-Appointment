@@ -19,6 +19,10 @@
 // require __DIR__.'/settings.php';
 
 use App\Http\Controllers\Admin\AdminController;
+use App\Http\Controllers\BookingAttachmentController;
+use App\Http\Controllers\Doctor\DoctorAppointmentController;
+use App\Http\Controllers\Frontend\BookingController;
+use App\Http\Controllers\Patient\PatientBookingController;
 use App\Http\Controllers\Doctor\DoctorController;
 use App\Http\Controllers\Frontend\HomeController;
 use App\Http\Controllers\Patient\PatientController;
@@ -34,16 +38,34 @@ Route::get('/', [HomeController::class, 'index']);
 
 Route::get('/doctor/details/{id}', [HomeController::class, 'DoctorDetails'])->whereNumber('id')->name('doctor.details');
 
+// Booking: only a logged-in patient. Guests go to the login page and come back afterwards.
+Route::middleware(['auth', 'verified', 'role:patient'])->group(function () {
+    Route::get('/doctor/booking/{id}/{step?}', [BookingController::class, 'show'])
+        ->where(['id' => '[0-9]+', 'step' => '[1-5]'])->name('doctor.booking');
+    Route::post('/doctor/booking/{id}/{step}', [BookingController::class, 'store'])
+        ->where(['id' => '[0-9]+', 'step' => '[1-5]'])->middleware('throttle:30,1')->name('doctor.booking.store');
+
+    Route::get('/patient/bookings', [PatientBookingController::class, 'index'])->name('patient.bookings');
+    Route::get('/patient/bookings/{booking}', [PatientBookingController::class, 'show'])->name('patient.bookings.show');
+    Route::get('/patient/bookings/{booking}/confirmation', [BookingController::class, 'confirmation'])->name('patient.bookings.confirmation');
+});
+
+Route::get('/bookings/{booking}/attachment', BookingAttachmentController::class)
+    ->middleware('auth')->name('bookings.attachment');
+
 // Patient only (doctors are redirected to /doctor/dashboard)
-Route::get('/dashboard', function () {
-    return view('patient.index');
-})->middleware(['auth', 'verified', 'role:patient'])->name('dashboard');
+Route::get('/dashboard', [PatientBookingController::class, 'dashboard'])
+    ->middleware(['auth', 'verified', 'role:patient'])->name('dashboard');
 
 Route::get('/patient/logout', [PatientController::class, 'PatientLogout'])->name('patient.logout');
 
 // Doctor only (patients are redirected to /dashboard)
 Route::middleware(['auth', 'verified', 'role:doctor'])->group(function () {
     Route::get('/doctor/dashboard', [DoctorController::class, 'DoctorDashboard'])->name('doctor.dashboard');
+
+    Route::get('/doctor/appointments', [DoctorAppointmentController::class, 'index'])->name('doctor.appointments');
+    Route::get('/doctor/appointments/{booking}', [DoctorAppointmentController::class, 'show'])->name('doctor.appointments.show');
+    Route::patch('/doctor/appointments/{booking}', [DoctorAppointmentController::class, 'update'])->name('doctor.appointments.update');
 
     Route::get('/doctor/profile', [DoctorController::class, 'DoctorProfile'])->name('doctor.profile');
 

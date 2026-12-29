@@ -35,6 +35,9 @@ return Application::configure(basePath: dirname(__DIR__))
         $middleware->redirectUsersTo(fn (Request $request) => route($request->user()->dashboardRoute()));
     })
     ->withExceptions(function (Exceptions $exceptions): void {
+        // Card details are never written to the session when a form is sent back.
+        $exceptions->dontFlash(['card_number', 'expiry', 'cvv']);
+
         $exceptions->shouldRenderJsonWhen(
             fn (Request $request) => $request->is('api/*') || $request->expectsJson(),
         );

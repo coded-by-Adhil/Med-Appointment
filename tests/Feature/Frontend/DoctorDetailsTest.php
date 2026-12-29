@@ -63,7 +63,7 @@ test('a sample doctor shows saved data plus demo content, without saving it', fu
         ->assertSeeText(['Heart Care Clinic', 'Heart Checkup', 'City General Hospital (Demo)', 'Reviews (Demo)', 'Recommended'])
         ->assertDontSee('@sample.example.com');
 
-    expect($doctor->experiences()->count())->toBe(0)->and($doctor->businessHours()->count())->toBe(0);
+    expect($doctor->experiences()->count())->toBe(0)->and($doctor->educations()->count())->toBe(0);
 });
 
 test('saved data replaces the demo content of a sample doctor', function () {
