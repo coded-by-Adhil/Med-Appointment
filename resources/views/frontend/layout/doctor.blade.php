@@ -20,12 +20,7 @@
             // Booking and details pages are not built yet; the links start working once these routes exist.
             $detailsUrl = Route::has('doctor.details') ? route('doctor.details', $doctor->id) : '#';
             $bookingUrl = Route::has('doctor.booking') ? route('doctor.booking', $doctor->id) : '#';
-            // Without a photo, draw the initials inside the page (no extra download).
-            $initials = e(mb_strtoupper(mb_substr($doctor->first_name, 0, 1).mb_substr((string) $doctor->last_name, 0, 1)));
-            $photo = $doctor->profilePhotoUrl() ?? 'data:image/svg+xml,'.rawurlencode(
-                '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100"><rect width="100" height="100" fill="#e0efff"/>'
-                .'<text x="50" y="52" font-family="sans-serif" font-size="34" fill="#0E82FD" text-anchor="middle" dominant-baseline="middle">'.$initials.'</text></svg>'
-            );
+            $photo = $doctor->photoOrInitialsUrl();
         @endphp
         <div class="card">
             <div class="card-img card-img-hover">

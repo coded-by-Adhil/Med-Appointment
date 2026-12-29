@@ -30,7 +30,9 @@ use App\Http\Controllers\Admin\SpecialityController;
 //     return view('welcome');
 // });
 
-Route::get('/', [HomeController::class, 'index']);
+Route::get('/', [HomeController::class, 'index']); 
+
+Route::get('/doctor/details/{id}', [HomeController::class, 'DoctorDetails'])->whereNumber('id')->name('doctor.details');
 
 // Patient only (doctors are redirected to /doctor/dashboard)
 Route::get('/dashboard', function () {

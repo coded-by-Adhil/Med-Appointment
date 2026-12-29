@@ -5,6 +5,7 @@ namespace App\Http\Controllers\Frontend;
 use App\Enums\UserRole;
 use App\Http\Controllers\Controller;
 use App\Models\User;
+use App\Support\DemoDoctorProfile;
 use Illuminate\View\View;
 
 class HomeController extends Controller
@@ -36,4 +37,50 @@ class HomeController extends Controller
 
         return view('frontend.index', compact('doctors'));
     }
+
+    /**
+     * Public profile of one doctor.
+     */
+    public function DoctorDetails(string $id): View
+    {
+        // Patients and unknown ids give a 404. Only the columns the page shows are
+        // loaded, with one query per related table. "email" is only used to spot
+        // sample doctors and is never printed.
+        $doctor = User::query()
+            ->select(['id', 'first_name', 'last_name', 'email', 'display_name', 'designation', 'profile_photo', 'is_available', 'speciality_id'])
+            ->where('role', UserRole::Doctor)
+            ->with([
+                'speciality:id,name',
+                'languages:id,user_id,language',
+                'memberships:id,user_id,title,about',
+                'experiences:id,user_id,hospital_logo,title,hospital,location,employment_type,job_description,start_date,end_date,is_current',
+                'educations:id,user_id,institution_logo,institution,course,start_date,end_date,description',
+                'clinics:id,user_id,logo,name,location,address',
+                'clinics.images:id,doctor_clinic_id,image',
+                'businessHours:id,user_id,day_of_week,is_open,start_time,end_time',
+                'doctorSpecialities:id,user_id,speciality_id',
+                'doctorSpecialities.speciality:id,name',
+                'doctorSpecialities.services:id,doctor_speciality_id,name,price',
+            ])
+            ->findOrFail($id);
+
+        // Sample doctors get demo content for whatever they have not filled in.
+        // Real doctors only ever show what is saved in the database.
+        $isDemo = str_ends_with($doctor->email, DemoDoctorProfile::EMAIL_DOMAIN);
+
+        if ($isDemo) {
+            DemoDoctorProfile::fill($doctor);
+        }
+
+        return view('frontend.doctor_details', compact('doctor', 'isDemo'));
+    }
+
+
+      public function DoctorBooking($id){
+
+        return view('frontend.doctor_booking');
+        
+    }   
+    //end method 
+
 }

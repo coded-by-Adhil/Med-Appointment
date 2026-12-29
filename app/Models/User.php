@@ -189,6 +189,24 @@ class User extends Authenticatable
         return $this->profile_photo ? asset('storage/'.$this->profile_photo) : null;
     }
 
+    /**
+     * The profile photo, or a picture of the initials drawn inside the page
+     * (no extra download) when there is no photo.
+     */
+    public function photoOrInitialsUrl(): string
+    {
+        if ($url = $this->profilePhotoUrl()) {
+            return $url;
+        }
+
+        $initials = e(mb_strtoupper(mb_substr($this->first_name, 0, 1).mb_substr((string) $this->last_name, 0, 1)));
+
+        return 'data:image/svg+xml,'.rawurlencode(
+            '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100"><rect width="100" height="100" fill="#e0efff"/>'
+            .'<text x="50" y="52" font-family="sans-serif" font-size="34" fill="#0E82FD" text-anchor="middle" dominant-baseline="middle">'.$initials.'</text></svg>'
+        );
+    }
+
     public function isPatient(): bool
     {
         return $this->role === UserRole::Patient;

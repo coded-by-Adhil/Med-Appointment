@@ -27,7 +27,7 @@
                         </li>
                         <li>
                             <a class="dropdown-item rounded d-flex align-items-center" href="javascript:void(0);">
-                                <img src="{{ asset('backend/assets/img/flags/arab-flag.svg') }}" class="me-2" alt="flag">ARA
+                                <img src="assets/img/flags/arab-flag.svg" class="me-2" alt="flag">ARA
                             </a>
                         </li>
                         <li>
@@ -74,7 +74,7 @@
                     <span></span>
                 </span>
             </a>
-            <a href="{{ url('/') }}" class="navbar-brand logo">
+            <a href="index.html" class="navbar-brand logo">
                 <img src="{{ asset('backend/assets/img/logo.svg') }}" class="img-fluid" alt="Logo">
             </a>
         </div>
@@ -90,7 +90,7 @@
                 </div>
                 <ul class="main-nav">
                     <li class="has-submenu megamenu active">
-                        <a href="{{ url('/') }}">Home  </a>
+                        <a href="javascript:void(0);">Home  </a>
                             
                     </li>
                     <li class="has-submenu">
@@ -125,28 +125,14 @@
                         </form>
                     </div>
                 </li>
-                @auth
                 <li>
-                    <a href="{{ route(auth()->user()->dashboardRoute()) }}" class="btn btn-md btn-primary-gradient d-inline-flex align-items-center rounded-pill"><i class="isax isax-category me-1"></i>Dashboard</a>
+                    <a href="login.html" class="btn btn-md btn-primary-gradient d-inline-flex align-items-center rounded-pill"><i class="isax isax-lock-1 me-1"></i>Sign Up</a>
                 </li>
                 <li>
-                    <form method="POST" action="{{ route('logout') }}">
-                        @csrf
-                        <button type="submit" class="btn btn-md btn-dark d-inline-flex align-items-center rounded-pill">
-                            <i class="isax isax-logout me-1"></i>Logout
-                        </button>
-                    </form>
-                </li>
-                @else
-                <li>
-                    <a href="{{ route('login') }}" class="btn btn-md btn-primary-gradient d-inline-flex align-items-center rounded-pill"><i class="isax isax-lock-1 me-1"></i>Sign In</a>
-                </li>
-                <li>
-                    <a href="{{ route('register') }}" class="btn btn-md btn-dark d-inline-flex align-items-center rounded-pill">
+                    <a href="register.html" class="btn btn-md btn-dark d-inline-flex align-items-center rounded-pill">
                         <i class="isax isax-user-tick me-1"></i>Register
                     </a>
                 </li>
-                @endauth
             </ul>
         </div>
     </nav>
