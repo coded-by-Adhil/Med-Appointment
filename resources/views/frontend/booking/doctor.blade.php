@@ -6,7 +6,7 @@
                 <h4 class="mb-1">{{ $doctorName }}</h4>
                 <p class="text-indigo mb-2 fw-medium">{{ ucfirst($doctor->doctorSpecialities->first()?->speciality->name ?? $doctor->speciality?->name ?? 'General') }}</p>
                 @if ($doctor->clinics->isNotEmpty())
-                    <p class="mb-0"><i class="isax isax-location me-2"></i>{{ $doctor->clinics->first()->address }}</p>
+                    <p class="mb-0">{{ $doctor->designation }}</p>
                 @endif
             </div>
         </div>

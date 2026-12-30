@@ -50,6 +50,9 @@ Route::middleware(['auth', 'verified', 'role:patient'])->group(function () {
     Route::get('/patient/bookings/{booking}/confirmation', [BookingController::class, 'confirmation'])->name('patient.bookings.confirmation');
 });
 
+Route::get('/patient/invoices', [PatientController::class, 'PatientInvoices'])->name('patient.invoices');
+
+
 Route::get('/bookings/{booking}/attachment', BookingAttachmentController::class)
     ->middleware('auth')->name('bookings.attachment');
 

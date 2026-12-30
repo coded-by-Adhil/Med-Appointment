@@ -55,7 +55,7 @@
 												</a>
 											</li>
 											<li>
-												<a href="{{ route('patient.bookings') }}">
+												<a href="{{ route('patient.invoices') }}">
 													<i class="isax isax-document-text"></i>
 													<span>Invoices</span>
 												</a>
